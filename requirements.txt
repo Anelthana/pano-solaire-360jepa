@@ -1,4 +1,4 @@
-# Installe d'abord PyTorch avec CUDA (voir LISEZMOI.md), puis : pip install -r requirements.txt
+# Installe d'abord PyTorch avec CUDA (voir README.md), puis : pip install -r requirements.txt
 transformers>=4.56
 huggingface_hub
 numpy
