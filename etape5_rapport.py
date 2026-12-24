@@ -11,7 +11,7 @@ NOMS = {"360jepa_p": "360-JEPA-P", "360jepa_c": "360-JEPA-C", "dinov3": "DINOv3 
 
 # Puissance maximale (W) de la carte graphique ou du processeur, d'après les fabricants :
 # sert d'estimation haute quand l'énergie n'a pas pu être mesurée (le reste du PC n'est pas compté).
-PUISSANCES = {"ryzen 5 2600": 88, "9070 xt": 304, "9070": 220, "9060 xt": 160, "7900 xtx": 355, "7900 xt": 315}
+PUISSANCES = {"ryzen 5 2600": 88, "rx 5500 xt": 130, "9070 xt": 304, "9070": 220, "9060 xt": 160, "7900 xtx": 355, "7900 xt": 315}
 
 
 def puissance_max(nom):

@@ -52,6 +52,10 @@ def profil_horizon(masque, azimut_centre, seuil=0.5, ouverture_deg=0.75):
     return hauteurs
 
 
+class PvgisIndisponible(RuntimeError):
+    pass
+
+
 def pvgis(lat, lon, kwc, inclinaison, orientation, perte, horizon):
     p = {"lat": lat, "lon": lon, "peakpower": kwc, "loss": perte, "angle": inclinaison,
          "aspect": orientation, "outputformat": "json"}
@@ -65,7 +69,7 @@ def pvgis(lat, lon, kwc, inclinaison, orientation, perte, horizon):
     url = API + "?" + urllib.parse.urlencode(p)
     with urllib.request.urlopen(url, timeout=120) as r:
         if "json" not in r.headers.get("Content-Type", ""):
-            sys.exit(f"PVGIS est indisponible pour le moment (réponse : {r.url}). Réessaie plus tard.")
+            raise PvgisIndisponible(f"PVGIS est indisponible pour le moment (réponse : {r.url})")
         d = json.load(r)
     f = d["outputs"]["totals"]["fixed"]
     return {"kwh_an": f["E_y"], "kwh_mois": [m["E_m"] for m in d["outputs"]["monthly"]["fixed"]],
@@ -144,4 +148,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except PvgisIndisponible as e:
+        sys.exit(str(e))

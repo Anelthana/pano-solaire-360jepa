@@ -110,6 +110,9 @@ def installer():
     if lancer(pip + ["-r", "requirements.txt"]) != 0:
         noter("installation", "echec", message="pip install -r requirements.txt a échoué")
         sys.exit(1)
+    if not nvidia and not amd_ok:
+        # Autre carte graphique : 360-JEPA passe par DirectML. Un échec ici n'est pas bloquant (processeur).
+        lancer(pip + ["onnxruntime-directml", "onnx", "onnxscript"])
     version, gpu_ok = verifier_torch()
     etat["gpu_ok"] = gpu_ok
     noter("installation", "ok", torch=version, gpu=gpu_ok)
@@ -144,13 +147,20 @@ def claude_pret():
         return None, f"test de claude échoué : {e}"
 
 
+def directml_ok():
+    """Vrai si 360-JEPA peut tourner sur la carte graphique via DirectML."""
+    r = subprocess.run([sys.executable, "-c", "from moteur import carte_directml; print(carte_directml() or '')"],
+                       capture_output=True, text=True, cwd=str(RACINE))
+    return r.returncode == 0 and bool(r.stdout.strip())
+
+
 def main():
     gpu_ok = installer()
     # Sans carte graphique utilisable, on garde le même protocole sur un jeu plus petit.
     args = {"1_donnees": [] if gpu_ok else ["--train", "60", "--test", "30"],
             "2_verite_terrain": [] if gpu_ok else ["--modele", "nvidia/segformer-b2-finetuned-ade-512-512",
                                                    "--taille", "512"],
-            "3_vision": [] if gpu_ok else ["--hauteur", "384"]}
+            "3_vision": [] if gpu_ok or directml_ok() else ["--hauteur", "384"]}
     if not gpu_ok:
         noter("mode", "cpu", message="carte graphique non disponible pour PyTorch : jeu réduit sur le processeur")
     for nom, script in (("1_donnees", "etape1_donnees.py"), ("2_verite_terrain", "etape2_verite_terrain.py"),

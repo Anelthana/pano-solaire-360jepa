@@ -7,3 +7,5 @@ pillow
 requests
 nvidia-ml-py
 matplotlib
+# Carte graphique AMD ou Intel sous Windows (facultatif) :
+#   pip install onnxruntime-directml onnx onnxscript

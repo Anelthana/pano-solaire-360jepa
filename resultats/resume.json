@@ -9,44 +9,44 @@
       "energie_estimee": true,
       "methode": "360-JEPA-P",
       "cle": "360jepa_p",
-      "appareil": "AMD Ryzen 5 2600 Six-Core Processor",
-      "s_par_image": 14.509423018333353,
-      "wh_par_1000": 354.67478489259304,
+      "appareil": "Radeon RX 5500 XT",
+      "s_par_image": 1.28139847333332,
+      "wh_par_1000": 46.27272264814766,
       "wh_total_par_1000": null,
-      "eur_par_1000": 0.0709349569785186,
+      "eur_par_1000": 0.009254544529629533,
       "droite": {
-        "precision_points": 0.9743863393810032,
+        "precision_points": 0.9818569903948773,
         "nb_points": 937,
-        "erreur_energie_rel": 0.060580717086215104,
-        "iou_ciel": 0.9245419749695433
+        "erreur_energie_rel": 0.04822523957500094,
+        "iou_ciel": 0.9379698111474359
       },
       "incline": {
-        "precision_points": 0.9754535752401281,
+        "precision_points": 0.9797225186766275,
         "nb_points": 937,
-        "erreur_energie_rel": 0.04673157843009798,
-        "iou_ciel": 0.9247916562408486
+        "erreur_energie_rel": 0.062421170074282724,
+        "iou_ciel": 0.9381378400683508
       }
     },
     {
       "energie_estimee": true,
       "methode": "360-JEPA-C",
       "cle": "360jepa_c",
-      "appareil": "AMD Ryzen 5 2600 Six-Core Processor",
-      "s_par_image": 10.455702541666627,
-      "wh_par_1000": 255.58383990740643,
+      "appareil": "Radeon RX 5500 XT",
+      "s_par_image": 1.284676359999988,
+      "wh_par_1000": 46.39109077777734,
       "wh_total_par_1000": null,
-      "eur_par_1000": 0.051116767981481286,
+      "eur_par_1000": 0.009278218155555469,
       "droite": {
-        "precision_points": 0.9743863393810032,
+        "precision_points": 0.9807897545357525,
         "nb_points": 937,
-        "erreur_energie_rel": 0.06829841453043699,
-        "iou_ciel": 0.9179449325605055
+        "erreur_energie_rel": 0.0631233503787337,
+        "iou_ciel": 0.9310687933339612
       },
       "incline": {
-        "precision_points": 0.967982924226254,
+        "precision_points": 0.9775880469583778,
         "nb_points": 937,
-        "erreur_energie_rel": 0.07027905746554247,
-        "iou_ciel": 0.9191695031486621
+        "erreur_energie_rel": 0.07280289468302878,
+        "iou_ciel": 0.9313022881990732
       }
     },
     {

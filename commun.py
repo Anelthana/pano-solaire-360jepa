@@ -15,7 +15,8 @@ MASQUES = DONNEES / "masques_ciel"     # vérité terrain : probabilité de ciel
 TESTS = DONNEES / "tests"              # images de test droites + inclinées, avec leur masque
 POIDS = RACINE / "poids"
 RESULTATS = RACINE / "resultats"
-for d in (PANOS, MASQUES, TESTS, POIDS, RESULTATS):
+SONDES = RACINE / "sondes"           # sondes entraînées (1 025 nombres), utilisables directement
+for d in (PANOS, MASQUES, TESTS, POIDS, RESULTATS, SONDES):
     d.mkdir(parents=True, exist_ok=True)
 
 LARGEUR, HAUTEUR = 2048, 1024
@@ -181,6 +182,42 @@ def points_soleil(info, version, masque_gt, pas_h):
                     "dni": p["dni"], "u": float(u[i]), "v": float(v[i]), "p_ciel_ref": float(p_gt[i]),
                     "ciel_ref": bool(p_gt[i] > 0.5), "ambigu": bool(0.3 < p_gt[i] < 0.7)})
     return out
+
+
+def agrandir_logits(logits, h, w):
+    """Agrandit une carte (h/16, w/16) à la taille de l'image, en raccordant les bords gauche et droit."""
+    hp, wp = logits.shape
+    bord = np.concatenate([logits[:, -1:], logits, logits[:, :1]], axis=1).astype(np.float32)
+    f = w // wp
+    grand = cv2.resize(bord, ((wp + 2) * f, h), interpolation=cv2.INTER_LINEAR)[:, f:-f]
+    return grand if grand.shape == (h, w) else cv2.resize(grand, (w, h), interpolation=cv2.INTER_LINEAR)
+
+
+def affiner(prob, img_bgr, rayon=32, eps=1e-3):
+    """Recale le contour du ciel sur l'image (filtre guidé par le canal bleu).
+
+    Le réseau raisonne par blocs de 16 pixels ; ce filtre retrouve les toits, branches et poteaux.
+    `rayon` est donné pour une image de 2048 pixels de large.
+    """
+    r = max(1, round(rayon * prob.shape[1] / 2048))
+    guide = img_bgr[..., 0].astype(np.float32) / 255
+    # Le panorama est cyclique : on prolonge l'image à gauche et à droite avant de filtrer
+    prob, guide = (cv2.copyMakeBorder(x, 0, 0, 2 * r, 2 * r, cv2.BORDER_WRAP) for x in (prob, guide))
+
+    def moyenne(x):
+        return cv2.blur(x, (2 * r + 1, 2 * r + 1), borderType=cv2.BORDER_REFLECT)
+
+    mg, mp = moyenne(guide), moyenne(prob)
+    a = (moyenne(guide * prob) - mg * mp) / (moyenne(guide * guide) - mg * mg + eps)
+    q = moyenne(a) * guide + moyenne(mp - a * mg)
+    return np.clip(q[:, 2 * r:-2 * r], 0, 1)
+
+
+def predire_ciel(moteur, w, b, img_bgr, affinage=True):
+    """Probabilité de ciel (0..1) de chaque pixel d'un panorama."""
+    f = moteur(cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB))
+    prob = 1 / (1 + np.exp(-agrandir_logits(f @ w + b, *img_bgr.shape[:2])))
+    return affiner(prob, img_bgr) if affinage else prob
 
 
 def poids_sphere(h, w):
