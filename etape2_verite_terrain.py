@@ -29,49 +29,56 @@ def rotation_vue(tangage, lacet):
     return Ry @ M  # vue -> monde
 
 
-def rendre_vue(pano, V, taille, fov):
+def preparer_vues(h, w, taille, fov, h_sortie):
+    """Tables de reprojection des 20 vues : elles ne dépendent pas de l'image, on les calcule une fois."""
     f = math.tan(math.radians(fov) / 2)
     c = (np.arange(taille) + 0.5) / taille * 2 - 1
     xx, yy = np.meshgrid(c * f, -c * f)
-    d = np.stack([xx, yy, np.ones_like(xx)], -1) @ V.T
-    u, v = dir_vers_uv(d)
-    h, w = pano.shape[:2]
-    return cv2.remap(pano, (u * w - 0.5).astype(np.float32) % w,
-                     np.clip(v * h - 0.5, 0, h - 1).astype(np.float32), cv2.INTER_LINEAR,
-                     borderMode=cv2.BORDER_WRAP)
-
-
-def masque_ciel(pano_bgr, proc, modele, idx_ciel, device, taille, fov, h_sortie):
+    rayons = np.stack([xx, yy, np.ones_like(xx)], -1)
     w_sortie = 2 * h_sortie
     uu, vv = np.meshgrid((np.arange(w_sortie) + 0.5) / w_sortie, (np.arange(h_sortie) + 0.5) / h_sortie)
-    d_monde = uv_vers_dir(uu, vv)
-    somme = np.zeros((h_sortie, w_sortie), np.float32)
-    poids = np.zeros_like(somme)
-    rgb = cv2.cvtColor(pano_bgr, cv2.COLOR_BGR2RGB)
-    f = math.tan(math.radians(fov) / 2)
+    d_monde = uv_vers_dir(uu, vv).reshape(-1, 3)
+    vues, poids = [], np.zeros(len(d_monde), np.float32)
     for tangage, lacet in VUES:
         V = rotation_vue(tangage, lacet)
-        vue = rendre_vue(rgb, V, taille, fov)
-        entree = proc(images=vue, return_tensors="pt").to(device)
-        with torch.no_grad():
-            logits = modele(**entree).logits
-        logits = torch.nn.functional.interpolate(logits, size=(taille, taille), mode="bilinear",
-                                                 align_corners=False)
-        p = logits.softmax(1)[0, idx_ciel].float().cpu().numpy()
-        dv = d_monde @ V  # monde -> vue
-        z = dv[..., 2]
+        # panorama -> vue
+        u, v = dir_vers_uv(rayons @ V.T)
+        aller = ((u * w - 0.5).astype(np.float32) % w, np.clip(v * h - 0.5, 0, h - 1).astype(np.float32))
+        # vue -> panorama, seulement pour les pixels couverts par la vue
+        dv = d_monde @ V
+        z = dv[:, 2]
         with np.errstate(divide="ignore", invalid="ignore"):
-            x, y = dv[..., 0] / z / f, dv[..., 1] / z / f
-        dedans = (z > 0) & (np.abs(x) < 0.98) & (np.abs(y) < 0.98)
+            x, y = dv[:, 0] / z / f, dv[:, 1] / z / f
+        idx = np.flatnonzero((z > 0) & (np.abs(x) < 0.98) & (np.abs(y) < 0.98))
+        x, y, z = x[idx], y[idx], z[idx]
         px = ((x + 1) / 2 * taille - 0.5).astype(np.float32)
         py = ((1 - y) / 2 * taille - 0.5).astype(np.float32)
-        px[~dedans] = 0
-        py[~dedans] = 0
-        val = cv2.remap(p, px, py, cv2.INTER_LINEAR)
-        wgt = np.where(dedans, np.clip(z, 0, 1) ** 4 * (1 - np.maximum(np.abs(x), np.abs(y))) + 1e-6, 0)
-        somme += val * wgt
-        poids += wgt
-    return somme / np.maximum(poids, 1e-6)
+        wgt = np.clip(z, 0, 1) ** 4 * (1 - np.maximum(np.abs(x), np.abs(y))) + 1e-6
+        poids[idx] += wgt
+        vues.append((aller, idx.astype(np.int32), _en_grille(px), _en_grille(py), wgt))
+    return {"vues": vues, "poids": poids, "taille": taille, "forme": (h_sortie, w_sortie)}
+
+
+def _en_grille(a, largeur=1024):
+    """cv2.remap limite chaque dimension à 32767 : on range la liste de points en lignes de 1024."""
+    return np.pad(a, (0, -len(a) % largeur)).reshape(-1, largeur)
+
+
+def masque_ciel(pano_bgr, proc, modele, idx_ciel, device, tables):
+    taille = tables["taille"]
+    somme = np.zeros_like(tables["poids"])
+    rgb = cv2.cvtColor(pano_bgr, cv2.COLOR_BGR2RGB)
+    for aller, idx, px, py, wgt in tables["vues"]:
+        vue = cv2.remap(rgb, *aller, cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP)
+        entree = proc(images=vue, return_tensors="pt").to(device)
+        with torch.inference_mode():
+            logits = modele(**entree).logits
+            logits = torch.nn.functional.interpolate(logits, size=(taille, taille), mode="bilinear",
+                                                     align_corners=False)
+            p = logits.softmax(1)[0, idx_ciel].float().cpu().numpy()
+        val = cv2.remap(p, px, py, cv2.INTER_LINEAR).ravel()[:len(idx)]
+        somme[idx] += val * wgt
+    return (somme / np.maximum(tables["poids"], 1e-6)).reshape(tables["forme"])
 
 
 def apercu(pano_bgr, masque, chemin):
@@ -100,12 +107,16 @@ def main():
     ids = jeu["train"] + jeu["test"]
     apercus = RESULTATS / "apercus_verite_terrain"
     apercus.mkdir(exist_ok=True)
+    tables = None
     for i, aid in enumerate(ids):
         dest = MASQUES / f"{aid}.png"
         if dest.exists():
             continue
         pano = cv2.imread(str(PANOS / f"{aid}.jpg"))
-        m = masque_ciel(pano, proc, modele, idx_ciel, device, a.taille, a.fov, pano.shape[0])
+        if tables is None or tables["entree"] != pano.shape[:2]:
+            tables = preparer_vues(*pano.shape[:2], a.taille, a.fov, pano.shape[0])
+            tables["entree"] = pano.shape[:2]
+        m = masque_ciel(pano, proc, modele, idx_ciel, device, tables)
         cv2.imwrite(str(dest), (m * 255).round().astype(np.uint8))
         if i % 10 == 0 or aid in jeu["test"][:5]:
             apercu(pano, m, apercus / f"{aid}.jpg")

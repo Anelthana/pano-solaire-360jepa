@@ -5,13 +5,15 @@ Sélection : scènes de jour, sans brouillard ni pluie. Le jeu de test privilég
 """
 import argparse
 import random
+import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import cv2
 import numpy as np
 import requests
 
-from commun import DONNEES, LARGEUR, PANOS, ecrire_json, lire_json
+from commun import DONNEES, LARGEUR, PANOS, ecrire_json
 
 API = "https://api.polyhaven.com/assets?t=hdris&c=outdoor"
 IMG = "https://cdn.polyhaven.com/asset_img/primary/{id}.png?width=2048"
@@ -36,6 +38,22 @@ def choisir(assets, n_train, n_test, graine):
     return train, test
 
 
+def telecharger(aid):
+    for _ in range(3):
+        try:
+            r = requests.get(IMG.format(id=aid), headers=ENTETES, timeout=120)
+            r.raise_for_status()
+            img = cv2.imdecode(np.frombuffer(r.content, np.uint8), cv2.IMREAD_COLOR)
+            if img.shape[1] != LARGEUR:
+                img = cv2.resize(img, (LARGEUR, LARGEUR // 2), interpolation=cv2.INTER_AREA)
+            cv2.imwrite(str(PANOS / f"{aid}.jpg"), img, [cv2.IMWRITE_JPEG_QUALITY, 93])
+            return True
+        except Exception as e:
+            print(f"  {aid} : échec ({e})")
+            time.sleep(2)
+    return False
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--train", type=int, default=120, help="panoramas pour entraîner la sonde")
@@ -47,23 +65,13 @@ def main():
     train, test = choisir(assets, a.train, a.test, a.graine)
     print(f"{len(train)} panoramas d'entraînement, {len(test)} de test")
 
-    for i, aid in enumerate(train + test):
-        dest = PANOS / f"{aid}.jpg"
-        if dest.exists():
-            continue
-        for essai in range(3):
-            try:
-                r = requests.get(IMG.format(id=aid), headers=ENTETES, timeout=120)
-                r.raise_for_status()
-                img = cv2.imdecode(np.frombuffer(r.content, np.uint8), cv2.IMREAD_COLOR)
-                if img.shape[1] != LARGEUR:
-                    img = cv2.resize(img, (LARGEUR, LARGEUR // 2), interpolation=cv2.INTER_AREA)
-                cv2.imwrite(str(dest), img, [cv2.IMWRITE_JPEG_QUALITY, 93])
-                break
-            except Exception as e:
-                print(f"  {aid} : échec ({e}), nouvel essai")
-                time.sleep(2)
-        print(f"[{i + 1}/{len(train) + len(test)}] {aid}")
+    a_faire = [aid for aid in train + test if not (PANOS / f"{aid}.jpg").exists()]
+    with ThreadPoolExecutor(max_workers=4) as ex:  # 4 à la fois : rapide sans abuser du serveur
+        for i, (aid, ok) in enumerate(zip(a_faire, ex.map(telecharger, a_faire))):
+            print(f"[{i + 1}/{len(a_faire)}] {aid}" + ("" if ok else " : ÉCHEC"))
+    manquants = [aid for aid in train + test if not (PANOS / f"{aid}.jpg").exists()]
+    if manquants:
+        sys.exit(f"{len(manquants)} panoramas manquants, relance l'étape 1 : {', '.join(manquants)}")
 
     meta = {"train": train, "test": test, "source": "Poly Haven (CC0)",
             "infos": {k: {"nom": assets[k]["name"], "attributs": assets[k]["attributes"]}
