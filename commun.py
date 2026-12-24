@@ -1,0 +1,288 @@
+"""Fonctions partagées : chemins, géométrie des panoramas, course du soleil, modèles."""
+import json
+import math
+import os
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+RACINE = Path(__file__).resolve().parent
+DONNEES = RACINE / "donnees"
+PANOS = DONNEES / "panoramas"          # images 2048x1024 (droites)
+MASQUES = DONNEES / "masques_ciel"     # vérité terrain : probabilité de ciel 0-255
+TESTS = DONNEES / "tests"              # images de test droites + inclinées, avec leur masque
+POIDS = RACINE / "poids"
+RESULTATS = RACINE / "resultats"
+for d in (PANOS, MASQUES, TESTS, POIDS, RESULTATS):
+    d.mkdir(parents=True, exist_ok=True)
+
+LARGEUR, HAUTEUR = 2048, 1024
+LATITUDE_PARIS = 48.85
+JOURS = {"ete": 172, "equinoxe": 79, "hiver": 355}  # 21 juin, 20 mars, 21 décembre
+
+
+def lire_json(p, defaut=None):
+    p = Path(p)
+    if not p.exists():
+        return defaut
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+def ecrire_json(p, obj):
+    Path(p).write_text(json.dumps(obj, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+# ---------------------------------------------------------------------------
+# Géométrie équirectangulaire
+# Convention : u (0..1) de gauche à droite, v (0..1) de haut en bas.
+# lon = (u - 0.5) * 2pi (0 au centre de l'image, positif vers la droite)
+# lat = (0.5 - v) * pi (positif vers le haut)
+# direction (x droite, y haut, z avant) = (cos lat sin lon, sin lat, cos lat cos lon)
+# ---------------------------------------------------------------------------
+
+def uv_vers_dir(u, v):
+    lon = (u - 0.5) * 2 * np.pi
+    lat = (0.5 - v) * np.pi
+    return np.stack([np.cos(lat) * np.sin(lon), np.sin(lat), np.cos(lat) * np.cos(lon)], axis=-1)
+
+
+def dir_vers_uv(d):
+    d = d / np.linalg.norm(d, axis=-1, keepdims=True)
+    lon = np.arctan2(d[..., 0], d[..., 2])
+    lat = np.arcsin(np.clip(d[..., 1], -1, 1))
+    return lon / (2 * np.pi) + 0.5, 0.5 - lat / np.pi
+
+
+def matrice_inclinaison(tangage_deg, roulis_deg, lacet_deg=0.0):
+    """Rotation monde -> caméra inclinée (tangage autour de x, roulis autour de z, lacet autour de y)."""
+    t, r, l = (math.radians(a) for a in (tangage_deg, roulis_deg, lacet_deg))
+    rx = np.array([[1, 0, 0], [0, math.cos(t), -math.sin(t)], [0, math.sin(t), math.cos(t)]])
+    rz = np.array([[math.cos(r), -math.sin(r), 0], [math.sin(r), math.cos(r), 0], [0, 0, 1]])
+    ry = np.array([[math.cos(l), 0, math.sin(l)], [0, 1, 0], [-math.sin(l), 0, math.cos(l)]])
+    return rz @ rx @ ry
+
+
+def tourner_pano(img, R, interpolation=cv2.INTER_LINEAR):
+    """Image vue par une caméra tournée de R : I'(d') = I(R^T d')."""
+    h, w = img.shape[:2]
+    uu, vv = np.meshgrid((np.arange(w) + 0.5) / w, (np.arange(h) + 0.5) / h)
+    d_cam = uv_vers_dir(uu, vv)
+    d_monde = d_cam @ R  # (R^T d) écrit en ligne : d @ R
+    u, v = dir_vers_uv(d_monde)
+    map_x = (u * w - 0.5).astype(np.float32) % w
+    map_y = np.clip(v * h - 0.5, 0, h - 1).astype(np.float32)
+    return cv2.remap(img, map_x, map_y, interpolation, borderMode=cv2.BORDER_WRAP)
+
+
+def echantillon(img, u, v):
+    """Valeur bilinéaire d'une image (H, W) aux coordonnées u, v (0..1)."""
+    h, w = img.shape[:2]
+    x = np.asarray(u) * w - 0.5
+    y = np.clip(np.asarray(v) * h - 0.5, 0, h - 1.001)
+    x0 = np.floor(x).astype(int)
+    y0 = np.floor(y).astype(int)
+    fx, fy = x - x0, y - y0
+    x1 = (x0 + 1) % w
+    x0 = x0 % w
+    y1 = np.minimum(y0 + 1, h - 1)
+    a = img[y0, x0] * (1 - fx) + img[y0, x1] * fx
+    b = img[y1, x0] * (1 - fx) + img[y1, x1] * fx
+    return a * (1 - fy) + b * fy
+
+
+# ---------------------------------------------------------------------------
+# Soleil
+# ---------------------------------------------------------------------------
+
+def position_soleil(jour, heure_solaire, latitude=LATITUDE_PARIS):
+    """Hauteur et azimut (degrés, azimut depuis le nord, sens horaire), heure solaire vraie."""
+    phi = math.radians(latitude)
+    dec = math.radians(23.44) * math.sin(math.radians(360 / 365 * (284 + jour)))
+    H = math.radians(15 * (heure_solaire - 12))
+    alt = math.asin(math.sin(phi) * math.sin(dec) + math.cos(phi) * math.cos(dec) * math.cos(H))
+    az_sud = math.atan2(math.sin(H), math.cos(H) * math.sin(phi) - math.tan(dec) * math.cos(phi))
+    return math.degrees(alt), (math.degrees(az_sud) + 180) % 360
+
+
+def eclairement_direct(alt_deg):
+    """Éclairement direct normal par ciel clair (W/m²), modèle de Meinel avec masse d'air de Kasten-Young."""
+    if alt_deg <= 0:
+        return 0.0
+    z = 90 - alt_deg
+    am = 1 / (math.cos(math.radians(z)) + 0.50572 * (96.07995 - z) ** -1.6364)
+    return 1353 * 0.7 ** (am ** 0.678)
+
+
+def course_soleil(azimut_centre, pas_h=1.0, hauteur_min=2.0):
+    """Liste des positions du soleil au-dessus de l'horizon : jour, heure, hauteur, azimut, direction monde."""
+    pts = []
+    for nom, jour in JOURS.items():
+        h = 0.0
+        while h <= 24.0 + 1e-9:
+            alt, az = position_soleil(jour, h)
+            if alt >= hauteur_min:
+                lon = math.radians(az - azimut_centre)
+                la = math.radians(alt)
+                d = np.array([math.cos(la) * math.sin(lon), math.sin(la), math.cos(la) * math.cos(lon)])
+                pts.append({"date": nom, "heure": round(h, 3), "hauteur": alt, "azimut": az,
+                            "dni": eclairement_direct(alt), "dir": d})
+            h += pas_h
+    return pts
+
+
+def energie_directe(points, visibles, pas_h):
+    """Énergie directe sur un plan horizontal (kWh/m²) par date, pour les points visibles."""
+    out = {nom: 0.0 for nom in JOURS}
+    for p, vis in zip(points, visibles):
+        if vis:
+            out[p["date"]] += p["dni"] * math.sin(math.radians(p["hauteur"])) * pas_h / 1000
+    return out
+
+
+def heures_soleil(points, visibles, pas_h):
+    """Heures d'ensoleillement direct par date."""
+    out = {nom: 0.0 for nom in JOURS}
+    for p, vis in zip(points, visibles):
+        if vis:
+            out[p["date"]] += pas_h
+    return out
+
+
+VERSIONS = ("droite", "incline")
+
+
+def charger_test(aid, version):
+    """Image BGR et masque de ciel (0..1) d'un panorama de test, dans sa version droite ou inclinée."""
+    if version == "droite":
+        img = cv2.imread(str(PANOS / f"{aid}.jpg"))
+        m = cv2.imread(str(MASQUES / f"{aid}.png"), cv2.IMREAD_GRAYSCALE)
+    else:
+        img = cv2.imread(str(TESTS / f"{aid}__incline.jpg"))
+        m = cv2.imread(str(TESTS / f"{aid}__incline_masque.png"), cv2.IMREAD_GRAYSCALE)
+    return img, m.astype(np.float32) / 255
+
+
+def points_soleil(info, version, masque_gt, pas_h):
+    """Positions du soleil dans l'image (u, v), avec la réponse de référence (ciel ou obstacle).
+
+    `ambigu` marque les points posés sur un bord flou de la référence (probabilité 0,3 à 0,7) :
+    ils sont exclus du score par point, mais comptés dans l'énergie.
+    """
+    pts = course_soleil(info["azimut_centre"], pas_h=pas_h)
+    R = np.array(info["R"]) if version == "incline" else np.eye(3)
+    d = np.array([p["dir"] for p in pts]) @ R.T  # monde -> caméra
+    u, v = dir_vers_uv(d)
+    p_gt = echantillon(masque_gt, u, v)
+    out = []
+    for i, p in enumerate(pts):
+        out.append({"id": i + 1, "date": p["date"], "heure": p["heure"], "hauteur": p["hauteur"],
+                    "dni": p["dni"], "u": float(u[i]), "v": float(v[i]), "p_ciel_ref": float(p_gt[i]),
+                    "ciel_ref": bool(p_gt[i] > 0.5), "ambigu": bool(0.3 < p_gt[i] < 0.7)})
+    return out
+
+
+def poids_sphere(h, w):
+    """Poids de surface (cos latitude) de chaque pixel équirectangulaire."""
+    lat = (0.5 - (np.arange(h) + 0.5) / h) * np.pi
+    return np.repeat(np.cos(lat)[:, None], w, axis=1).astype(np.float32)
+
+
+# ---------------------------------------------------------------------------
+# Modèles de vision
+# ---------------------------------------------------------------------------
+
+CHECKPOINTS = {
+    "360jepa_p": "360-jepa-p-dinov3-l.pth",
+    "360jepa_c": "360-jepa-c-dinov3-l.pth",
+}
+DINOV3_HF = "facebook/dinov3-vitl16-pretrain-lvd1689m"
+MOYENNE = np.array([0.485, 0.456, 0.406], dtype=np.float32)
+ECART = np.array([0.229, 0.224, 0.225], dtype=np.float32)
+
+
+def config_vitl():
+    from transformers import DINOv3ViTConfig
+    return DINOv3ViTConfig(hidden_size=1024, num_hidden_layers=24, num_attention_heads=16,
+                           intermediate_size=4096, num_register_tokens=4, patch_size=16)
+
+
+def telecharger_checkpoint(nom):
+    from huggingface_hub import hf_hub_download
+    return hf_hub_download("Sofilyzia/360-JEPA", CHECKPOINTS[nom], local_dir=str(POIDS))
+
+
+def charger_encodeur(nom, device):
+    """Renvoie un DINOv3ViTModel (ViT-L/16) : 360-JEPA (poids publiés) ou DINOv3 d'origine."""
+    import torch
+    from transformers import DINOv3ViTModel
+    if nom == "dinov3":
+        m = DINOv3ViTModel.from_pretrained(DINOV3_HF)
+    else:
+        m = DINOv3ViTModel(config_vitl())
+        sd = torch.load(telecharger_checkpoint(nom), map_location="cpu")
+        if "state_dict" in sd:
+            sd = sd["state_dict"]
+        cibles = set(m.state_dict().keys())
+        sd2 = {}
+        for k, v in sd.items():
+            k2 = k[5:] if k.startswith("body.") else k
+            if k2 not in cibles and ("model." + k2) in cibles:
+                k2 = "model." + k2
+            if k2 not in cibles and k2.startswith("model.") and k2[6:] in cibles:
+                k2 = k2[6:]
+            sd2[k2] = v
+        r = m.load_state_dict(sd2, strict=False)
+        if r.missing_keys or r.unexpected_keys:
+            raise RuntimeError(f"Poids incompatibles : manquants={r.missing_keys[:5]} "
+                               f"inattendus={r.unexpected_keys[:5]}")
+    return m.eval().to(device)
+
+
+def preparer(img_rgb, hauteur):
+    """Image RGB uint8 -> tenseur normalisé (1, 3, hauteur, 2*hauteur)."""
+    import torch
+    x = cv2.resize(img_rgb, (2 * hauteur, hauteur), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
+    x = (x - MOYENNE) / ECART
+    return torch.from_numpy(x.transpose(2, 0, 1)).unsqueeze(0)
+
+
+def features_patchs(modele, x, nb_registres=4):
+    """Features des patchs (1, C, H/16, W/16)."""
+    o = modele(pixel_values=x).last_hidden_state
+    h, w = x.shape[2] // 16, x.shape[3] // 16
+    p = o[:, 1 + nb_registres:, :]
+    return p.transpose(1, 2).reshape(1, -1, h, w)
+
+
+class CompteurEnergie:
+    """Énergie GPU (Wh) via NVML, avec repli sur un échantillonnage de la puissance."""
+
+    def __init__(self):
+        self.ok = False
+        try:
+            import pynvml
+            pynvml.nvmlInit()
+            self.nv = pynvml
+            self.h = pynvml.nvmlDeviceGetHandleByIndex(0)
+            self.nom_gpu = pynvml.nvmlDeviceGetName(self.h)
+            if isinstance(self.nom_gpu, bytes):
+                self.nom_gpu = self.nom_gpu.decode()
+            try:
+                pynvml.nvmlDeviceGetTotalEnergyConsumption(self.h)
+                self.compteur = True
+            except Exception:
+                self.compteur = False
+            self.ok = True
+        except Exception:
+            self.nom_gpu = None
+
+    def lire_mj(self):
+        return self.nv.nvmlDeviceGetTotalEnergyConsumption(self.h)
+
+    def puissance_w(self):
+        return self.nv.nvmlDeviceGetPowerUsage(self.h) / 1000
+
+
+def nb_threads():
+    return max(1, (os.cpu_count() or 2) - 1)

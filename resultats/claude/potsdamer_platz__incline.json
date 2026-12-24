@@ -1,0 +1,84 @@
+{
+  "ok": true,
+  "reponse": {
+    "ciel": [
+      2,
+      3,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      28,
+      31,
+      32
+    ],
+    "obstacle": [
+      1,
+      4,
+      15,
+      16,
+      17,
+      18,
+      26,
+      27,
+      29,
+      30,
+      33
+    ]
+  },
+  "texte": "```json\n{\"ciel\": [2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 19, 20, 21, 22, 23, 24, 25, 28, 31, 32], \"obstacle\": [1, 4, 15, 16, 17, 18, 26, 27, 29, 30, 33]}\n```",
+  "cout_usd": 0.2233712,
+  "duree_s": 19.83003860000099,
+  "duree_api_ms": 18473,
+  "nb_tours": 3,
+  "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 23531,
+    "cache_read_input_tokens": 42936,
+    "output_tokens": 1326,
+    "output_tokens_details": {
+      "thinking_tokens": 1021
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 23531,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1140,
+        "cache_read_input_tokens": 27969,
+        "cache_creation_input_tokens": 10529,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 10529
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modeles": [
+    "claude-opus-5-5"
+  ]
+}

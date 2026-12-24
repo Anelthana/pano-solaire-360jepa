@@ -1,0 +1,73 @@
+{
+  "parametres": {
+    "prix_kwh": 0.2,
+    "eur_par_usd": 0.86,
+    "puissance_w": null
+  },
+  "methodes": [
+    {
+      "energie_estimee": false,
+      "methode": "360-JEPA-P",
+      "cle": "360jepa_p",
+      "appareil": "cpu",
+      "s_par_image": 9.053209271666674,
+      "wh_par_1000": null,
+      "wh_total_par_1000": null,
+      "eur_par_1000": null,
+      "droite": {
+        "precision_points": 0.9647812166488794,
+        "nb_points": 937,
+        "erreur_energie_rel": 0.05737286858527402,
+        "iou_ciel": 0.9130544368196667
+      },
+      "incline": {
+        "precision_points": 0.9711846318036286,
+        "nb_points": 937,
+        "erreur_energie_rel": 0.054491224238543426,
+        "iou_ciel": 0.9146354964738743
+      }
+    },
+    {
+      "energie_estimee": false,
+      "methode": "360-JEPA-C",
+      "cle": "360jepa_c",
+      "appareil": "cpu",
+      "s_par_image": 8.96306569833335,
+      "wh_par_1000": null,
+      "wh_total_par_1000": null,
+      "eur_par_1000": null,
+      "droite": {
+        "precision_points": 0.9765208110992529,
+        "nb_points": 937,
+        "erreur_energie_rel": 0.05297754665660246,
+        "iou_ciel": 0.9216990309717763
+      },
+      "incline": {
+        "precision_points": 0.9743863393810032,
+        "nb_points": 937,
+        "erreur_energie_rel": 0.051091365627290775,
+        "iou_ciel": 0.920438050673962
+      }
+    },
+    {
+      "methode": "Claude (via Claude Code)",
+      "cle": "claude",
+      "appareil": "claude-opus-5-5",
+      "s_par_image": 16.558606016666698,
+      "usd_par_1000": 225.49951333333334,
+      "echecs": 0,
+      "eur_par_1000": 193.92958146666666,
+      "droite": {
+        "precision_points": 0.9807897545357525,
+        "nb_points": 937,
+        "erreur_energie_rel": 0.03929160951816906
+      },
+      "incline": {
+        "precision_points": 0.9615795090715048,
+        "nb_points": 937,
+        "erreur_energie_rel": 0.0688138486739821
+      }
+    }
+  ],
+  "nb_images_comparees": 60
+}

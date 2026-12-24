@@ -1,0 +1,20 @@
+# Environnements et caches
+.venv/
+_amorce/
+_cache/
+_python/
+_tmp/
+__pycache__/
+*.pyc
+
+# Poids des modèles (2,4 Go, retéléchargés depuis Hugging Face)
+poids/
+
+# Images régénérées par les étapes 1, 2 et 4
+donnees/panoramas/
+donnees/tests/
+resultats/claude/*.jpg
+
+# État local d'une exécution
+resultats/journal.txt
+resultats/etat.json
