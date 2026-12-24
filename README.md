@@ -47,7 +47,8 @@ Tableau complet : [`resultats/resume.md`](resultats/resume.md).
 4. **Claude** : reçoit la photo avec les positions du soleil numérotées et classe chacune.
 5. **Rapport** : précision, erreur sur l'énergie reçue, temps et coût.
 6. **Production** : le masque devient un profil d'horizon envoyé à PVGIS (Commission européenne), qui
-   renvoie la production annuelle avec la météo réelle du lieu.
+   renvoie la production annuelle avec la météo réelle du lieu. Si PVGIS est en panne, `ombrage.py` fait le
+   calcul lui-même avec la météo d'Open-Meteo.
 
 Les positions du soleil sont évaluées chaque heure le 21 juin, le 20 mars et le 21 décembre.
 
@@ -59,11 +60,30 @@ futur panneau. La seule information indispensable est la direction visée au cen
 (1,2 Go) sont téléchargés au premier lancement.
 
 Le script produit une figure, le masque de ciel, le profil d'horizon et un bilan JSON dans
-`resultats/ombrage/`. La perte affichée porte sur le rayonnement **direct par ciel clair**. PVGIS, quand il est
-joignable, ajoute la production annuelle avec la météo réelle ; la perte y est plus faible, car les nuages et
-la lumière diffuse comptent aussi. Exemple avec la même cour, calculé avec une version antérieure du masque :
+`resultats/ombrage/`. La perte affichée porte sur le rayonnement **direct par ciel clair**. La production annuelle
+est calculée à part, avec la météo réelle ; la perte y est en général plus faible, car les nuages et la lumière
+diffuse comptent aussi. Exemple avec la même cour, calculé avec une version antérieure du masque :
 
 ![Profil d'horizon envoyé à PVGIS et production mensuelle](resultats/horizon/cambridge__droite_production.png)
+
+### Production sans PVGIS
+
+Quand PVGIS ne répond pas, `production.py` prend le relais : dix ans de météo horaire (2014-2023) fournis par
+Open-Meteo, avec les mesures satellite SARAH-3 là où elles existent, sinon la réanalyse ERA5. Comparaison avec
+des résultats PVGIS obtenus avant la panne, pour 1 kWc plein sud incliné à 30° à Paris et le même horizon :
+
+| Production annuelle (kWh) | PVGIS | Calcul de secours |
+|---|---|---|
+| Sans obstacle | 1 140 | 1 139 |
+| Cour de Cambridge | 755 | 580 à 722 |
+| Douves de Dresde | 874 | 741 à 851 |
+
+La fourchette vient de la lumière diffuse : intacte dans l'hypothèse haute, réduite à la part de ciel visible dans
+l'hypothèse basse. PVGIS se situe 3 à 5 % au-dessus de l'hypothèse haute. La fourchette ne comprend pas l'erreur
+sur le masque de ciel, et la comparaison ne porte que sur un seul climat.
+
+`--production` choisit la source : `auto` (par défaut), `pvgis`, `open-meteo` ou `aucune` (pas d'accès réseau). Les
+coordonnées sont envoyées au service choisi, arrondies à environ 1 km pour Open-Meteo.
 
 ### Marge d'erreur
 
@@ -108,6 +128,7 @@ la carte graphique via DirectML. Le choix du matériel est automatique (`--appar
 | 5 | `etape5_rapport.py` | produit le tableau et le graphique dans `resultats/` |
 | - | `ombrage.py` | analyse une photo de bout en bout |
 | - | `calibrer_marge.py` | calibre la marge d'erreur de `ombrage.py` |
+| - | `production.py` | calcule la production annuelle quand PVGIS est en panne |
 | 6 | `etape6_horizon_pvgis.py` | estime la production annuelle (facultatif) |
 
 Exemple pour l'étape 6 :
@@ -132,8 +153,8 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-Les tests couvrent la géométrie, la course du soleil, la conversion du modèle, les pannes de PVGIS et la commande
-complète. Ils n'ont besoin ni des poids, ni du réseau, ni d'une carte graphique, et tournent à chaque envoi sur
+Les tests couvrent la géométrie, la course du soleil, la conversion du modèle, les pannes de PVGIS, le calcul de
+production de secours et la commande complète. Ils n'ont besoin ni des poids, ni du réseau, ni d'une carte graphique, et tournent à chaque envoi sur
 GitHub. Les versions des dépendances sont figées.
 
 ## Ce qui a fait progresser le projet
@@ -173,3 +194,5 @@ le test (360-JEPA-P).
 - [360-JEPA](https://huggingface.co/Sofilyzia/360-JEPA) et DINOv3 : licence DINOv3 de Meta.
 - SegFormer : licence NVIDIA, réservée à un usage non commercial.
 - [PVGIS](https://re.jrc.ec.europa.eu/pvg_tools/fr/) : Commission européenne, Centre commun de recherche.
+- Météo : [Open-Meteo](https://open-meteo.com), données CC BY 4.0, accès gratuit réservé à un usage non commercial.
+  Sources : SARAH-3 (EUMETSAT CM SAF) et ERA5 (Copernicus).

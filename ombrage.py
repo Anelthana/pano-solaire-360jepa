@@ -128,6 +128,31 @@ def figure(img, ciel, bilan, s, u, v, visible, titre, chemin):
     plt.close(fig)
 
 
+def estimer_production(a, ciel, horizon):
+    """Production annuelle par PVGIS ou, à défaut, à partir de la météo d'Open-Meteo. None si impossible."""
+    from etape6_horizon_pvgis import PvgisIndisponible, pvgis
+    from production import MeteoIndisponible, charger_meteo, produire
+    if a.production in ("auto", "pvgis"):
+        try:
+            sans, avec = (pvgis(a.lat, a.lon, a.kwc, a.inclinaison, a.orientation, a.perte, x)["kwh_an"]
+                          for x in ("relief", horizon))
+            # PVGIS ne donne qu'une valeur, plutôt optimiste : voir production.py
+            return {"source": "PVGIS", "sans_obstacle": sans, "avec_obstacles_min": avec, "avec_obstacles_max": avec}
+        except PvgisIndisponible as e:
+            print(e)
+    if a.production in ("auto", "open-meteo"):
+        try:
+            meteo = charger_meteo(a.lat, a.lon)
+            reglages = (meteo, a.lat, a.lon, a.kwc, a.inclinaison, a.orientation, a.perte)
+            return {"source": f"météo Open-Meteo, {meteo['source']}",
+                    "sans_obstacle": produire(*reglages)["kwh_an"],
+                    "avec_obstacles_min": produire(*reglages, ciel, a.azimut_centre)["kwh_an"],
+                    "avec_obstacles_max": produire(*reglages, ciel, a.azimut_centre, masquer_diffus=False)["kwh_an"]}
+        except MeteoIndisponible as e:
+            print(e)
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser(description="Analyse d'ombrage d'une photo 360°")
     ap.add_argument("photo", help="panorama équirectangulaire (2:1)")
@@ -145,7 +170,9 @@ def main():
                     help="défaut de niveau maximal plausible de l'appareil (degrés), pour la marge d'erreur")
     ap.add_argument("--modele", default="360jepa_p", choices=("360jepa_p", "360jepa_c"))
     ap.add_argument("--appareil", default="auto", choices=("auto", "cuda", "directml", "cpu"))
-    ap.add_argument("--sans-pvgis", action="store_true", help="ne pas interroger PVGIS (aucun accès réseau)")
+    ap.add_argument("--production", default="auto", choices=("auto", "pvgis", "open-meteo", "aucune"),
+                    help="source de la production annuelle ; auto : PVGIS, puis Open-Meteo s'il est en panne ; "
+                         "aucune : pas d'accès réseau")
     ap.add_argument("--sortie", default=str(RESULTATS / "ombrage"))
     a = ap.parse_args()
 
@@ -178,15 +205,9 @@ def main():
     bas, haut = intervalle(ciel, s, a.azimut_centre, marge["facteur"], a.erreur_azimut, a.erreur_niveau)
     heures, possibles = bilan["heures"].sum(), bilan["heures_possibles"].sum()
 
-    from etape6_horizon_pvgis import PvgisIndisponible, profil_horizon, pvgis
+    from etape6_horizon_pvgis import profil_horizon
     horizon = profil_horizon(ciel, a.azimut_centre)
-    production = None
-    if not a.sans_pvgis:
-        try:
-            production = {k: pvgis(a.lat, a.lon, a.kwc, a.inclinaison, a.orientation, a.perte, x)["kwh_an"]
-                          for k, x in (("relief_seul", "relief"), ("avec_obstacles", horizon))}
-        except (PvgisIndisponible, OSError) as e:
-            print(f"Production annuelle non calculée : {e}")
+    production = estimer_production(a, ciel, horizon)
 
     sortie = Path(a.sortie)
     sortie.mkdir(parents=True, exist_ok=True)
@@ -201,13 +222,15 @@ def main():
         "perte_energie_directe_pct": perte, "intervalle_90_pct": [bas, haut],
         "erreur_azimut_deg": a.erreur_azimut, "erreur_niveau_deg": a.erreur_niveau, "heures_soleil_an": heures, "heures_soleil_possibles_an": possibles,
         "par_mois": {k: x.round(2).tolist() for k, x in bilan.items()},
-        "horizon_deg_depuis_nord": horizon, "production_pvgis_kwh_an": production})
+        "horizon_deg_depuis_nord": horizon, "production_kwh_an": production})
 
     print(titre)
     print(f"Soleil direct : {heures:.0f} h par an sur {possibles:.0f} possibles (ciel clair)")
     if production:
-        print(f"Production estimée (PVGIS) : {production['avec_obstacles']:.0f} kWh par an, "
-              f"contre {production['relief_seul']:.0f} sans les obstacles proches")
+        bornes = sorted({round(production[k]) for k in ("avec_obstacles_min", "avec_obstacles_max")})
+        print(f"Production estimée ({production['source']}) : "
+              + (f"entre {bornes[0]} et {bornes[1]}" if len(bornes) == 2 else str(bornes[0]))
+              + f" kWh par an, contre {production['sans_obstacle']:.0f} sans les obstacles proches")
     print(f"Figure : {sortie / f'{nom}_ombrage.png'}")
 
 

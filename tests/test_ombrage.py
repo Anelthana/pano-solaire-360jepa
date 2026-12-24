@@ -83,7 +83,7 @@ class FauxMoteur:
 
 def lancer(monkeypatch, *args):
     monkeypatch.setattr(moteur, "Moteur", FauxMoteur)
-    monkeypatch.setattr(sys, "argv", ["ombrage.py", *map(str, args), "--azimut-centre", "180", "--sans-pvgis"])
+    monkeypatch.setattr(sys, "argv", ["ombrage.py", *map(str, args), "--azimut-centre", "180"])
     ombrage.main()
 
 
@@ -92,7 +92,7 @@ def test_commande_complete(monkeypatch, tmp_path):
     img = np.zeros((300, 600, 3), np.uint8)
     img[:150] = 220
     cv2.imencode(".png", img)[1].tofile(str(photo))
-    lancer(monkeypatch, photo, "--sortie", tmp_path / "s")
+    lancer(monkeypatch, photo, "--production", "aucune", "--sortie", tmp_path / "s")
     bilan = json.loads((tmp_path / "s" / "été à la maison_bilan.json").read_text(encoding="utf-8"))
     assert bilan["perte_energie_directe_pct"] < 2  # horizon dégagé
     assert bilan["intervalle_90_pct"][0] <= bilan["perte_energie_directe_pct"] <= bilan["intervalle_90_pct"][1]
