@@ -79,6 +79,25 @@ def test_directml_comme_le_processeur(petit_modele):
     np.testing.assert_allclose(a, b, atol=0.02)
 
 
+def test_carte_fantome_ignoree(monkeypatch):
+    """Carte annoncée mais inutilisable (cas des serveurs de GitHub) : on prend le processeur."""
+    ort = pytest.importorskip("onnxruntime")
+    fantome = SimpleNamespace(ep_name="DmlExecutionProvider",
+                              device=SimpleNamespace(type=ort.OrtHardwareDeviceType.GPU, metadata={}))
+
+    def session(*args, **kwargs):
+        raise RuntimeError("No devices detected that match the filter criteria.")
+
+    monkeypatch.setattr(ort, "get_ep_devices", lambda: [fantome], raising=False)
+    monkeypatch.setattr(ort, "InferenceSession", session)
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    moteur.carte_directml.cache_clear()
+    try:
+        assert moteur.choisir_appareil() == "cpu"
+    finally:
+        moteur.carte_directml.cache_clear()
+
+
 @pytest.mark.parametrize("texte, attendu", [('Voici : {"ciel": [1], "obstacle": [2]}', {"ciel": [1], "obstacle": [2]}),
                                             ("rien", None), ("{cassé", None), ("{cassé}", None), (None, None)])
 def test_lecture_des_reponses_de_claude(texte, attendu):

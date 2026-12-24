@@ -6,6 +6,7 @@
 
 Jamais de float16 : les activations de ces modèles dépassent 65 504 et le résultat devient invalide.
 """
+import functools
 import os
 
 import numpy as np
@@ -25,16 +26,40 @@ def choisir_appareil(demande="auto"):
     return "directml" if carte_directml() else "cpu"
 
 
+@functools.cache
 def carte_directml():
-    """Nom de la carte graphique vue par DirectML, ou None."""
+    """Nom de la carte graphique utilisable par DirectML, ou None."""
     try:
         import onnxruntime as ort
-        for e in ort.get_ep_devices():
-            if e.ep_name == "DmlExecutionProvider" and e.device.type == ort.OrtHardwareDeviceType.GPU:
-                return e.device.metadata.get("Description", "carte graphique")
+        noms = [e.device.metadata.get("Description", "carte graphique") for e in ort.get_ep_devices()
+                if e.ep_name == "DmlExecutionProvider" and e.device.type == ort.OrtHardwareDeviceType.GPU]
     except (ImportError, AttributeError):
-        pass
-    return None
+        return None
+    return noms[0] if noms and _essai_directml() else None
+
+
+def _essai_directml():
+    """Vrai si un petit calcul aboutit : certains PC et serveurs annoncent une carte virtuelle inutilisable."""
+    try:
+        from onnx import TensorProto, helper
+        x, y = (helper.make_tensor_value_info(n, TensorProto.FLOAT, [2, 2]) for n in "xy")
+        m = helper.make_model(helper.make_graph([helper.make_node("MatMul", ["x", "x"], ["y"])], "essai", [x], [y]),
+                              opset_imports=[helper.make_opsetid("", 18)], ir_version=10)
+        r = _ouvrir_session(m.SerializeToString()).run(None, {"x": np.eye(2, dtype=np.float32)})[0]
+        return bool(np.allclose(r, np.eye(2)))
+    except Exception:  # pilote absent, carte virtuelle, paquet onnx manquant... : on prendra le processeur
+        return False
+
+
+def _ouvrir_session(modele):
+    import onnxruntime as ort
+    opt = ort.SessionOptions()
+    opt.enable_mem_pattern = False  # exigé par DirectML
+    opt.log_severity_level = 4
+    s = ort.InferenceSession(modele, opt, providers=["DmlExecutionProvider"], enable_fallback=0)
+    if s.get_providers()[0] != "DmlExecutionProvider":  # repli silencieux sur le processeur
+        raise RuntimeError("DirectML indisponible")
+    return s
 
 
 class Moteur:
@@ -67,18 +92,14 @@ class Moteur:
 
 
 def _session_directml(nom, hauteur, couches):
-    import onnxruntime as ort
     chemin = POIDS / "onnx" / f"{nom}_{hauteur}_{couches}.onnx"
     if not chemin.exists():
         print(f"  conversion de {nom} pour la carte graphique (une seule fois)...", flush=True)
         exporter_onnx(nom, hauteur, couches, chemin)
-    opt = ort.SessionOptions()
-    opt.enable_mem_pattern = False  # exigé par DirectML
-    opt.log_severity_level = 3
-    s = ort.InferenceSession(str(chemin), opt, providers=["DmlExecutionProvider"])
-    if s.get_providers()[0] != "DmlExecutionProvider":  # ONNX Runtime se replie sans erreur sur le processeur
-        raise RuntimeError("DirectML a refusé le modèle ; relance avec --appareil cpu")
-    return s
+    try:
+        return _ouvrir_session(str(chemin))
+    except Exception as e:
+        raise RuntimeError("DirectML a refusé le modèle ; relance avec --appareil cpu") from e
 
 
 def exporter_onnx(nom, hauteur, couches, chemin):
