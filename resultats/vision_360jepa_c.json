@@ -3,8 +3,10 @@
   "appareil": "cpu",
   "gpu": null,
   "hauteur_entree": 384,
+  "couches": 24,
+  "processeur": "AMD Ryzen 5 2600 Six-Core Processor",
   "nb_images": 60,
-  "duree_s": 537.7839419000011,
+  "duree_s": 627.3421524999976,
   "wh_total": null,
   "wh_net": null,
   "puissance_repos_w": null,
@@ -12,8 +14,8 @@
     {
       "id": "cambridge",
       "version": "droite",
-      "inter_ciel": 292512.84375,
-      "union_ciel": 311959.875,
+      "inter_ciel": 293762.1875,
+      "union_ciel": 311451.8125,
       "horaire": {
         "nb_points": 33,
         "bons": 33,
@@ -240,9 +242,9 @@
       ],
       "fin": {
         "nb_points": 207,
-        "bons": 207,
+        "bons": 206,
         "energie_pred": {
-          "ete": 4.826803881015198,
+          "ete": 4.869732679141239,
           "equinoxe": 2.0003420331467505,
           "hiver": 0.0
         },
@@ -252,7 +254,7 @@
           "hiver": 0.0
         },
         "heures_pred": {
-          "ete": 8.000000000000005,
+          "ete": 8.166666666666671,
           "equinoxe": 5.0,
           "hiver": 0.0
         },
@@ -266,8 +268,8 @@
     {
       "id": "cambridge",
       "version": "incline",
-      "inter_ciel": 301058.3125,
-      "union_ciel": 319719.9375,
+      "inter_ciel": 299442.125,
+      "union_ciel": 315564.25,
       "horaire": {
         "nb_points": 33,
         "bons": 33,
@@ -496,7 +498,7 @@
         "nb_points": 207,
         "bons": 204,
         "energie_pred": {
-          "ete": 4.912661477267281,
+          "ete": 4.908365360549862,
           "equinoxe": 2.0897677803723145,
           "hiver": 0.0
         },
@@ -520,14 +522,14 @@
     {
       "id": "cave_wall",
       "version": "droite",
-      "inter_ciel": 2321.81640625,
-      "union_ciel": 10207.572265625,
+      "inter_ciel": 2926.28271484375,
+      "union_ciel": 13034.248046875,
       "horaire": {
         "nb_points": 31,
         "bons": 31,
         "energie_pred": {
           "ete": 0.0,
-          "equinoxe": 0.0,
+          "equinoxe": 0.53452440437615,
           "hiver": 0.0
         },
         "energie_ref": {
@@ -537,7 +539,7 @@
         },
         "heures_pred": {
           "ete": 0.0,
-          "equinoxe": 0.0,
+          "equinoxe": 2.0,
           "hiver": 0.0
         },
         "heures_ref": {
@@ -645,13 +647,13 @@
         },
         {
           "id": 17,
-          "pred": false,
+          "pred": true,
           "ref": true,
           "ambigu": true
         },
         {
           "id": 18,
-          "pred": false,
+          "pred": true,
           "ref": false,
           "ambigu": true
         },
@@ -751,7 +753,7 @@
         "bons": 199,
         "energie_pred": {
           "ete": 0.0,
-          "equinoxe": 0.22394106823806248,
+          "equinoxe": 0.3130284689674209,
           "hiver": 0.0
         },
         "energie_ref": {
@@ -761,7 +763,7 @@
         },
         "heures_pred": {
           "ete": 0.0,
-          "equinoxe": 0.8333333333333333,
+          "equinoxe": 1.1666666666666665,
           "hiver": 0.0
         },
         "heures_ref": {
@@ -774,14 +776,14 @@
     {
       "id": "cave_wall",
       "version": "incline",
-      "inter_ciel": 1709.964111328125,
-      "union_ciel": 11431.84375,
+      "inter_ciel": 2466.09765625,
+      "union_ciel": 13706.8212890625,
       "horaire": {
         "nb_points": 31,
         "bons": 31,
         "energie_pred": {
           "ete": 0.0,
-          "equinoxe": 0.0,
+          "equinoxe": 0.33518795849663585,
           "hiver": 0.0
         },
         "energie_ref": {
@@ -791,7 +793,7 @@
         },
         "heures_pred": {
           "ete": 0.0,
-          "equinoxe": 0.0,
+          "equinoxe": 1.0,
           "hiver": 0.0
         },
         "heures_ref": {
@@ -905,7 +907,7 @@
         },
         {
           "id": 18,
-          "pred": false,
+          "pred": true,
           "ref": false,
           "ambigu": true
         },
@@ -1005,7 +1007,7 @@
         "bons": 199,
         "energie_pred": {
           "ete": 0.0,
-          "equinoxe": 0.22394106823806248,
+          "equinoxe": 0.2798057279875018,
           "hiver": 0.0
         },
         "energie_ref": {
@@ -1015,7 +1017,7 @@
         },
         "heures_pred": {
           "ete": 0.0,
-          "equinoxe": 0.8333333333333333,
+          "equinoxe": 0.9999999999999999,
           "hiver": 0.0
         },
         "heures_ref": {
@@ -1028,8 +1030,8 @@
     {
       "id": "ruckenkreuz",
       "version": "droite",
-      "inter_ciel": 556111.25,
-      "union_ciel": 572411.8125,
+      "inter_ciel": 557869.375,
+      "union_ciel": 575579.4375,
       "horaire": {
         "nb_points": 31,
         "bons": 29,
@@ -1256,11 +1258,11 @@
       ],
       "fin": {
         "nb_points": 200,
-        "bons": 196,
+        "bons": 195,
         "energie_pred": {
-          "ete": 7.261540449693183,
-          "equinoxe": 3.6510605130401697,
-          "hiver": 0.5450825657900559
+          "ete": 7.2766886343234125,
+          "equinoxe": 3.6500744052733443,
+          "hiver": 0.5602738242865295
         },
         "energie_ref": {
           "ete": 7.240796591011574,
@@ -1268,9 +1270,9 @@
           "hiver": 0.5970098161938869
         },
         "heures_pred": {
-          "ete": 13.666666666666652,
-          "equinoxe": 10.833333333333329,
-          "hiver": 4.166666666666665
+          "ete": 13.833333333333318,
+          "equinoxe": 10.666666666666663,
+          "hiver": 4.333333333333332
         },
         "heures_ref": {
           "ete": 13.33333333333332,
@@ -1282,15 +1284,15 @@
     {
       "id": "ruckenkreuz",
       "version": "incline",
-      "inter_ciel": 557053.3125,
-      "union_ciel": 572758.0,
+      "inter_ciel": 556897.75,
+      "union_ciel": 573990.3125,
       "horaire": {
         "nb_points": 31,
-        "bons": 30,
+        "bons": 28,
         "energie_pred": {
-          "ete": 7.218551641287369,
+          "ete": 7.27179181742022,
           "equinoxe": 3.6693366142296022,
-          "hiver": 0.7912377267651443
+          "hiver": 0.7482767429076237
         },
         "energie_ref": {
           "ete": 7.218551641287369,
@@ -1298,9 +1300,9 @@
           "hiver": 0.6671963148893745
         },
         "heures_pred": {
-          "ete": 13.0,
+          "ete": 14.0,
           "equinoxe": 11.0,
-          "hiver": 6.0
+          "hiver": 5.0
         },
         "heures_ref": {
           "ete": 13.0,
@@ -1311,7 +1313,7 @@
       "points": [
         {
           "id": 1,
-          "pred": false,
+          "pred": true,
           "ref": false,
           "ambigu": false
         },
@@ -1503,18 +1505,18 @@
         },
         {
           "id": 33,
-          "pred": true,
+          "pred": false,
           "ref": true,
           "ambigu": false
         }
       ],
       "fin": {
         "nb_points": 200,
-        "bons": 195,
+        "bons": 192,
         "energie_pred": {
-          "ete": 7.252667087004375,
-          "equinoxe": 3.6510605130401697,
-          "hiver": 0.6942608015140734
+          "ete": 7.2766886343234125,
+          "equinoxe": 3.6500744052733443,
+          "hiver": 0.7166803281170606
         },
         "energie_ref": {
           "ete": 7.240796591011574,
@@ -1522,8 +1524,8 @@
           "hiver": 0.5970098161938869
         },
         "heures_pred": {
-          "ete": 13.499999999999986,
-          "equinoxe": 10.833333333333329,
+          "ete": 13.833333333333318,
+          "equinoxe": 10.666666666666663,
           "hiver": 5.0
         },
         "heures_ref": {
@@ -1536,8 +1538,8 @@
     {
       "id": "dresden_moat",
       "version": "droite",
-      "inter_ciel": 347388.375,
-      "union_ciel": 363701.6875,
+      "inter_ciel": 347250.0625,
+      "union_ciel": 362661.5625,
       "horaire": {
         "nb_points": 31,
         "bons": 31,
@@ -1764,10 +1766,10 @@
       ],
       "fin": {
         "nb_points": 198,
-        "bons": 196,
+        "bons": 197,
         "energie_pred": {
           "ete": 6.061199557922985,
-          "equinoxe": 1.477540068577919,
+          "equinoxe": 1.3711244573694954,
           "hiver": 0.0
         },
         "energie_ref": {
@@ -1777,7 +1779,7 @@
         },
         "heures_pred": {
           "ete": 9.333333333333334,
-          "equinoxe": 4.166666666666665,
+          "equinoxe": 3.8333333333333317,
           "hiver": 0.0
         },
         "heures_ref": {
@@ -1790,14 +1792,14 @@
     {
       "id": "dresden_moat",
       "version": "incline",
-      "inter_ciel": 349810.03125,
-      "union_ciel": 366636.3125,
+      "inter_ciel": 348885.0625,
+      "union_ciel": 364351.75,
       "horaire": {
         "nb_points": 31,
-        "bons": 29,
+        "bons": 30,
         "energie_pred": {
           "ete": 6.2084403566431465,
-          "equinoxe": 1.5632708192728142,
+          "equinoxe": 1.4986763371877942,
           "hiver": 0.0
         },
         "energie_ref": {
@@ -1807,7 +1809,7 @@
         },
         "heures_pred": {
           "ete": 10.0,
-          "equinoxe": 5.0,
+          "equinoxe": 4.0,
           "hiver": 0.0
         },
         "heures_ref": {
@@ -1909,7 +1911,7 @@
         },
         {
           "id": 16,
-          "pred": true,
+          "pred": false,
           "ref": false,
           "ambigu": false
         },
@@ -2018,10 +2020,10 @@
       ],
       "fin": {
         "nb_points": 198,
-        "bons": 192,
+        "bons": 194,
         "energie_pred": {
-          "ete": 6.275768949338093,
-          "equinoxe": 1.5149704213457442,
+          "ete": 6.1607020986342595,
+          "equinoxe": 1.4917212213134898,
           "hiver": 0.0
         },
         "energie_ref": {
@@ -2030,8 +2032,8 @@
           "hiver": 0.0
         },
         "heures_pred": {
-          "ete": 9.833333333333332,
-          "equinoxe": 4.833333333333333,
+          "ete": 9.666666666666666,
+          "equinoxe": 4.333333333333332,
           "hiver": 0.0
         },
         "heures_ref": {
@@ -2044,262 +2046,8 @@
     {
       "id": "lauter_waterfall",
       "version": "droite",
-      "inter_ciel": 8996.591796875,
-      "union_ciel": 23802.244140625,
-      "horaire": {
-        "nb_points": 31,
-        "bons": 31,
-        "energie_pred": {
-          "ete": 0.7406115261814159,
-          "equinoxe": 0.5179928449877359,
-          "hiver": 0.0
-        },
-        "energie_ref": {
-          "ete": 0.7406115261814159,
-          "equinoxe": 0.5179928449877359,
-          "hiver": 0.0
-        },
-        "heures_pred": {
-          "ete": 1.0,
-          "equinoxe": 1.0,
-          "hiver": 0.0
-        },
-        "heures_ref": {
-          "ete": 1.0,
-          "equinoxe": 1.0,
-          "hiver": 0.0
-        }
-      },
-      "points": [
-        {
-          "id": 1,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 2,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 3,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 4,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 5,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 6,
-          "pred": true,
-          "ref": true,
-          "ambigu": true
-        },
-        {
-          "id": 7,
-          "pred": false,
-          "ref": false,
-          "ambigu": true
-        },
-        {
-          "id": 8,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 9,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 10,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 11,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 12,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 13,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 14,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 15,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 16,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 17,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 18,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 19,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 20,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 21,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 22,
-          "pred": true,
-          "ref": true,
-          "ambigu": false
-        },
-        {
-          "id": 23,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 24,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 25,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 26,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 27,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 28,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 29,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 30,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 31,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 32,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 33,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        }
-      ],
-      "fin": {
-        "nb_points": 194,
-        "bons": 194,
-        "energie_pred": {
-          "ete": 1.3284755306980622,
-          "equinoxe": 0.2625396734201807,
-          "hiver": 0.0
-        },
-        "energie_ref": {
-          "ete": 1.0575966587840295,
-          "equinoxe": 0.3473965790498492,
-          "hiver": 0.0
-        },
-        "heures_pred": {
-          "ete": 1.6666666666666667,
-          "equinoxe": 0.5,
-          "hiver": 0.0
-        },
-        "heures_ref": {
-          "ete": 1.3333333333333333,
-          "equinoxe": 0.6666666666666666,
-          "hiver": 0.0
-        }
-      }
-    },
-    {
-      "id": "lauter_waterfall",
-      "version": "incline",
-      "inter_ciel": 5480.5537109375,
-      "union_ciel": 19994.23828125,
+      "inter_ciel": 4723.89208984375,
+      "union_ciel": 19667.0,
       "horaire": {
         "nb_points": 31,
         "bons": 30,
@@ -2526,10 +2274,10 @@
       ],
       "fin": {
         "nb_points": 194,
-        "bons": 191,
+        "bons": 192,
         "energie_pred": {
-          "ete": 0.24929815698107322,
-          "equinoxe": 0.08758767076601555,
+          "ete": 0.916094461123643,
+          "equinoxe": 0.0,
           "hiver": 0.0
         },
         "energie_ref": {
@@ -2538,8 +2286,262 @@
           "hiver": 0.0
         },
         "heures_pred": {
-          "ete": 0.3333333333333333,
-          "equinoxe": 0.16666666666666666,
+          "ete": 1.1666666666666665,
+          "equinoxe": 0.0,
+          "hiver": 0.0
+        },
+        "heures_ref": {
+          "ete": 1.3333333333333333,
+          "equinoxe": 0.6666666666666666,
+          "hiver": 0.0
+        }
+      }
+    },
+    {
+      "id": "lauter_waterfall",
+      "version": "incline",
+      "inter_ciel": 3654.659912109375,
+      "union_ciel": 19120.13671875,
+      "horaire": {
+        "nb_points": 31,
+        "bons": 30,
+        "energie_pred": {
+          "ete": 0.7406115261814159,
+          "equinoxe": 0.0,
+          "hiver": 0.0
+        },
+        "energie_ref": {
+          "ete": 0.7406115261814159,
+          "equinoxe": 0.5179928449877359,
+          "hiver": 0.0
+        },
+        "heures_pred": {
+          "ete": 1.0,
+          "equinoxe": 0.0,
+          "hiver": 0.0
+        },
+        "heures_ref": {
+          "ete": 1.0,
+          "equinoxe": 1.0,
+          "hiver": 0.0
+        }
+      },
+      "points": [
+        {
+          "id": 1,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 2,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 3,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 4,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 5,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 6,
+          "pred": true,
+          "ref": true,
+          "ambigu": true
+        },
+        {
+          "id": 7,
+          "pred": false,
+          "ref": false,
+          "ambigu": true
+        },
+        {
+          "id": 8,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 9,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 10,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 11,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 12,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 13,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 14,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 15,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 16,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 17,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 18,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 19,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 20,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 21,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 22,
+          "pred": false,
+          "ref": true,
+          "ambigu": false
+        },
+        {
+          "id": 23,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 24,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 25,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 26,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 27,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 28,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 29,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 30,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 31,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 32,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 33,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        }
+      ],
+      "fin": {
+        "nb_points": 194,
+        "bons": 190,
+        "energie_pred": {
+          "ete": 0.37739756818658626,
+          "equinoxe": 0.0,
+          "hiver": 0.0
+        },
+        "energie_ref": {
+          "ete": 1.0575966587840295,
+          "equinoxe": 0.3473965790498492,
+          "hiver": 0.0
+        },
+        "heures_pred": {
+          "ete": 0.5,
+          "equinoxe": 0.0,
           "hiver": 0.0
         },
         "heures_ref": {
@@ -2552,8 +2554,8 @@
     {
       "id": "round_platform",
       "version": "droite",
-      "inter_ciel": 573965.875,
-      "union_ciel": 595393.4375,
+      "inter_ciel": 574937.9375,
+      "union_ciel": 594190.5625,
       "horaire": {
         "nb_points": 33,
         "bons": 33,
@@ -2780,11 +2782,11 @@
       ],
       "fin": {
         "nb_points": 202,
-        "bons": 198,
+        "bons": 200,
         "energie_pred": {
-          "ete": 7.313794541110186,
+          "ete": 7.315939310669474,
           "equinoxe": 3.6474808508533476,
-          "hiver": 0.6339717594631684
+          "hiver": 0.6072546663522755
         },
         "energie_ref": {
           "ete": 7.316826745359265,
@@ -2792,9 +2794,9 @@
           "hiver": 0.6345882795151142
         },
         "heures_pred": {
-          "ete": 14.666666666666648,
+          "ete": 14.833333333333314,
           "equinoxe": 10.499999999999996,
-          "hiver": 4.666666666666666
+          "hiver": 4.499999999999999
         },
         "heures_ref": {
           "ete": 14.99999999999998,
@@ -2806,8 +2808,8 @@
     {
       "id": "round_platform",
       "version": "incline",
-      "inter_ciel": 576910.125,
-      "union_ciel": 596453.4375,
+      "inter_ciel": 578792.6875,
+      "union_ciel": 596489.375,
       "horaire": {
         "nb_points": 33,
         "bons": 33,
@@ -3034,11 +3036,11 @@
       ],
       "fin": {
         "nb_points": 202,
-        "bons": 198,
+        "bons": 199,
         "energie_pred": {
-          "ete": 7.319881973095374,
+          "ete": 7.315939310669474,
           "equinoxe": 3.6474808508533476,
-          "hiver": 0.6339717594631684
+          "hiver": 0.6360856635884397
         },
         "energie_ref": {
           "ete": 7.316826745359265,
@@ -3046,9 +3048,9 @@
           "hiver": 0.6345882795151142
         },
         "heures_pred": {
-          "ete": 14.99999999999998,
+          "ete": 14.833333333333314,
           "equinoxe": 10.499999999999996,
-          "hiver": 4.666666666666666
+          "hiver": 4.833333333333333
         },
         "heures_ref": {
           "ete": 14.99999999999998,
@@ -3060,8 +3062,8 @@
     {
       "id": "herkulessaulen",
       "version": "droite",
-      "inter_ciel": 139480.203125,
-      "union_ciel": 154280.9375,
+      "inter_ciel": 141131.453125,
+      "union_ciel": 154825.5625,
       "horaire": {
         "nb_points": 30,
         "bons": 30,
@@ -3288,10 +3290,10 @@
       ],
       "fin": {
         "nb_points": 204,
-        "bons": 203,
+        "bons": 204,
         "energie_pred": {
           "ete": 2.5705524060482787,
-          "equinoxe": 0.7789357934300535,
+          "equinoxe": 0.8637926990597219,
           "hiver": 0.0
         },
         "energie_ref": {
@@ -3301,7 +3303,7 @@
         },
         "heures_pred": {
           "ete": 3.4999999999999987,
-          "equinoxe": 1.8333333333333335,
+          "equinoxe": 2.0,
           "hiver": 0.0
         },
         "heures_ref": {
@@ -3314,8 +3316,8 @@
     {
       "id": "herkulessaulen",
       "version": "incline",
-      "inter_ciel": 142792.671875,
-      "union_ciel": 156539.125,
+      "inter_ciel": 143593.46875,
+      "union_ciel": 156790.78125,
       "horaire": {
         "nb_points": 30,
         "bons": 30,
@@ -3568,8 +3570,262 @@
     {
       "id": "teufelsberg_ground_2",
       "version": "droite",
-      "inter_ciel": 434294.96875,
-      "union_ciel": 452680.15625,
+      "inter_ciel": 436546.53125,
+      "union_ciel": 454557.9375,
+      "horaire": {
+        "nb_points": 32,
+        "bons": 32,
+        "energie_pred": {
+          "ete": 6.518890639932091,
+          "equinoxe": 3.005623245683412,
+          "hiver": 0.7482767429076237
+        },
+        "energie_ref": {
+          "ete": 6.518890639932091,
+          "equinoxe": 3.005623245683412,
+          "hiver": 0.7482767429076237
+        },
+        "heures_pred": {
+          "ete": 10.0,
+          "equinoxe": 7.0,
+          "hiver": 5.0
+        },
+        "heures_ref": {
+          "ete": 10.0,
+          "equinoxe": 7.0,
+          "hiver": 5.0
+        }
+      },
+      "points": [
+        {
+          "id": 1,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 2,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 3,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 4,
+          "pred": true,
+          "ref": true,
+          "ambigu": false
+        },
+        {
+          "id": 5,
+          "pred": true,
+          "ref": true,
+          "ambigu": false
+        },
+        {
+          "id": 6,
+          "pred": true,
+          "ref": true,
+          "ambigu": false
+        },
+        {
+          "id": 7,
+          "pred": true,
+          "ref": true,
+          "ambigu": false
+        },
+        {
+          "id": 8,
+          "pred": true,
+          "ref": true,
+          "ambigu": false
+        },
+        {
+          "id": 9,
+          "pred": true,
+          "ref": true,
+          "ambigu": false
+        },
+        {
+          "id": 10,
+          "pred": true,
+          "ref": true,
+          "ambigu": false
+        },
+        {
+          "id": 11,
+          "pred": true,
+          "ref": true,
+          "ambigu": false
+        },
+        {
+          "id": 12,
+          "pred": true,
+          "ref": true,
+          "ambigu": false
+        },
+        {
+          "id": 13,
+          "pred": true,
+          "ref": true,
+          "ambigu": false
+        },
+        {
+          "id": 14,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 15,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 16,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 17,
+          "pred": true,
+          "ref": true,
+          "ambigu": false
+        },
+        {
+          "id": 18,
+          "pred": true,
+          "ref": true,
+          "ambigu": false
+        },
+        {
+          "id": 19,
+          "pred": true,
+          "ref": true,
+          "ambigu": false
+        },
+        {
+          "id": 20,
+          "pred": true,
+          "ref": true,
+          "ambigu": false
+        },
+        {
+          "id": 21,
+          "pred": true,
+          "ref": true,
+          "ambigu": false
+        },
+        {
+          "id": 22,
+          "pred": true,
+          "ref": true,
+          "ambigu": false
+        },
+        {
+          "id": 23,
+          "pred": true,
+          "ref": true,
+          "ambigu": false
+        },
+        {
+          "id": 24,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 25,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 26,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 27,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 28,
+          "pred": true,
+          "ref": true,
+          "ambigu": false
+        },
+        {
+          "id": 29,
+          "pred": true,
+          "ref": true,
+          "ambigu": false
+        },
+        {
+          "id": 30,
+          "pred": true,
+          "ref": true,
+          "ambigu": false
+        },
+        {
+          "id": 31,
+          "pred": true,
+          "ref": true,
+          "ambigu": false
+        },
+        {
+          "id": 32,
+          "pred": true,
+          "ref": true,
+          "ambigu": false
+        },
+        {
+          "id": 33,
+          "pred": false,
+          "ref": false,
+          "ambigu": true
+        }
+      ],
+      "fin": {
+        "nb_points": 203,
+        "bons": 200,
+        "energie_pred": {
+          "ete": 6.583112060461944,
+          "equinoxe": 2.990274381451686,
+          "hiver": 0.7529369007060472
+        },
+        "energie_ref": {
+          "ete": 6.583112060461944,
+          "equinoxe": 2.9036513838349833,
+          "hiver": 0.7752561878364559
+        },
+        "heures_pred": {
+          "ete": 10.166666666666664,
+          "equinoxe": 7.1666666666666705,
+          "hiver": 5.166666666666667
+        },
+        "heures_ref": {
+          "ete": 10.166666666666664,
+          "equinoxe": 6.833333333333337,
+          "hiver": 5.500000000000001
+        }
+      }
+    },
+    {
+      "id": "teufelsberg_ground_2",
+      "version": "incline",
+      "inter_ciel": 437975.0,
+      "union_ciel": 458519.375,
       "horaire": {
         "nb_points": 32,
         "bons": 32,
@@ -3798,263 +4054,9 @@
         "nb_points": 203,
         "bons": 201,
         "energie_pred": {
-          "ete": 6.583112060461944,
-          "equinoxe": 2.9724786320661383,
-          "hiver": 0.7529369007060472
-        },
-        "energie_ref": {
-          "ete": 6.583112060461944,
-          "equinoxe": 2.9036513838349833,
-          "hiver": 0.7752561878364559
-        },
-        "heures_pred": {
-          "ete": 10.166666666666664,
-          "equinoxe": 7.0000000000000036,
-          "hiver": 5.166666666666667
-        },
-        "heures_ref": {
-          "ete": 10.166666666666664,
-          "equinoxe": 6.833333333333337,
-          "hiver": 5.500000000000001
-        }
-      }
-    },
-    {
-      "id": "teufelsberg_ground_2",
-      "version": "incline",
-      "inter_ciel": 437966.65625,
-      "union_ciel": 462771.125,
-      "horaire": {
-        "nb_points": 32,
-        "bons": 32,
-        "energie_pred": {
-          "ete": 6.518890639932091,
-          "equinoxe": 3.005623245683412,
-          "hiver": 0.7482767429076237
-        },
-        "energie_ref": {
-          "ete": 6.518890639932091,
-          "equinoxe": 3.005623245683412,
-          "hiver": 0.7482767429076237
-        },
-        "heures_pred": {
-          "ete": 10.0,
-          "equinoxe": 7.0,
-          "hiver": 5.0
-        },
-        "heures_ref": {
-          "ete": 10.0,
-          "equinoxe": 7.0,
-          "hiver": 5.0
-        }
-      },
-      "points": [
-        {
-          "id": 1,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 2,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 3,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 4,
-          "pred": true,
-          "ref": true,
-          "ambigu": false
-        },
-        {
-          "id": 5,
-          "pred": true,
-          "ref": true,
-          "ambigu": false
-        },
-        {
-          "id": 6,
-          "pred": true,
-          "ref": true,
-          "ambigu": false
-        },
-        {
-          "id": 7,
-          "pred": true,
-          "ref": true,
-          "ambigu": false
-        },
-        {
-          "id": 8,
-          "pred": true,
-          "ref": true,
-          "ambigu": false
-        },
-        {
-          "id": 9,
-          "pred": true,
-          "ref": true,
-          "ambigu": false
-        },
-        {
-          "id": 10,
-          "pred": true,
-          "ref": true,
-          "ambigu": false
-        },
-        {
-          "id": 11,
-          "pred": true,
-          "ref": true,
-          "ambigu": false
-        },
-        {
-          "id": 12,
-          "pred": true,
-          "ref": true,
-          "ambigu": false
-        },
-        {
-          "id": 13,
-          "pred": true,
-          "ref": true,
-          "ambigu": false
-        },
-        {
-          "id": 14,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 15,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 16,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 17,
-          "pred": true,
-          "ref": true,
-          "ambigu": false
-        },
-        {
-          "id": 18,
-          "pred": true,
-          "ref": true,
-          "ambigu": false
-        },
-        {
-          "id": 19,
-          "pred": true,
-          "ref": true,
-          "ambigu": false
-        },
-        {
-          "id": 20,
-          "pred": true,
-          "ref": true,
-          "ambigu": false
-        },
-        {
-          "id": 21,
-          "pred": true,
-          "ref": true,
-          "ambigu": false
-        },
-        {
-          "id": 22,
-          "pred": true,
-          "ref": true,
-          "ambigu": false
-        },
-        {
-          "id": 23,
-          "pred": true,
-          "ref": true,
-          "ambigu": false
-        },
-        {
-          "id": 24,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 25,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 26,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 27,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 28,
-          "pred": true,
-          "ref": true,
-          "ambigu": false
-        },
-        {
-          "id": 29,
-          "pred": true,
-          "ref": true,
-          "ambigu": false
-        },
-        {
-          "id": 30,
-          "pred": true,
-          "ref": true,
-          "ambigu": false
-        },
-        {
-          "id": 31,
-          "pred": true,
-          "ref": true,
-          "ambigu": false
-        },
-        {
-          "id": 32,
-          "pred": true,
-          "ref": true,
-          "ambigu": false
-        },
-        {
-          "id": 33,
-          "pred": false,
-          "ref": false,
-          "ambigu": true
-        }
-      ],
-      "fin": {
-        "nb_points": 203,
-        "bons": 202,
-        "energie_pred": {
           "ete": 6.643576409580333,
           "equinoxe": 2.990274381451686,
-          "hiver": 0.7752561878364559
+          "hiver": 0.7620702506845022
         },
         "energie_ref": {
           "ete": 6.583112060461944,
@@ -4064,7 +4066,7 @@
         "heures_pred": {
           "ete": 10.33333333333333,
           "equinoxe": 7.1666666666666705,
-          "hiver": 5.500000000000001
+          "hiver": 5.333333333333334
         },
         "heures_ref": {
           "ete": 10.166666666666664,
@@ -4076,8 +4078,8 @@
     {
       "id": "greenwich_park_02",
       "version": "droite",
-      "inter_ciel": 4973.9892578125,
-      "union_ciel": 39508.93359375,
+      "inter_ciel": 11811.162109375,
+      "union_ciel": 39713.69921875,
       "horaire": {
         "nb_points": 29,
         "bons": 28,
@@ -4304,10 +4306,10 @@
       ],
       "fin": {
         "nb_points": 183,
-        "bons": 176,
+        "bons": 179,
         "energie_pred": {
           "ete": 0.0,
-          "equinoxe": 0.0,
+          "equinoxe": 0.06474424479453927,
           "hiver": 0.0
         },
         "energie_ref": {
@@ -4317,7 +4319,7 @@
         },
         "heures_pred": {
           "ete": 0.0,
-          "equinoxe": 0.0,
+          "equinoxe": 0.5,
           "hiver": 0.0
         },
         "heures_ref": {
@@ -4330,8 +4332,8 @@
     {
       "id": "greenwich_park_02",
       "version": "incline",
-      "inter_ciel": 387.8649597167969,
-      "union_ciel": 39471.7734375,
+      "inter_ciel": 6381.8916015625,
+      "union_ciel": 39570.328125,
       "horaire": {
         "nb_points": 29,
         "bons": 28,
@@ -4584,8 +4586,8 @@
     {
       "id": "stream",
       "version": "droite",
-      "inter_ciel": 296942.75,
-      "union_ciel": 427546.4375,
+      "inter_ciel": 298654.59375,
+      "union_ciel": 424458.9375,
       "horaire": {
         "nb_points": 23,
         "bons": 22,
@@ -4814,9 +4816,9 @@
         "nb_points": 148,
         "bons": 140,
         "energie_pred": {
-          "ete": 7.173699640236259,
-          "equinoxe": 1.8442852959308684,
-          "hiver": 0.543106285013591
+          "ete": 6.934823865797846,
+          "equinoxe": 1.8071458636390931,
+          "hiver": 0.5143164369291956
         },
         "energie_ref": {
           "ete": 5.436592318925502,
@@ -4824,9 +4826,9 @@
           "hiver": 0.4257482341945917
         },
         "heures_pred": {
-          "ete": 13.499999999999986,
-          "equinoxe": 4.333333333333332,
-          "hiver": 3.4999999999999987
+          "ete": 12.999999999999988,
+          "equinoxe": 4.166666666666665,
+          "hiver": 3.333333333333332
         },
         "heures_ref": {
           "ete": 10.833333333333329,
@@ -4838,15 +4840,15 @@
     {
       "id": "stream",
       "version": "incline",
-      "inter_ciel": 295401.28125,
-      "union_ciel": 423889.0,
+      "inter_ciel": 298408.71875,
+      "union_ciel": 422057.25,
       "horaire": {
         "nb_points": 23,
-        "bons": 21,
+        "bons": 22,
         "energie_pred": {
           "ete": 7.218551641287369,
           "equinoxe": 1.498676337187794,
-          "hiver": 0.6341419769182673
+          "hiver": 0.467139581184977
         },
         "energie_ref": {
           "ete": 5.012550890831645,
@@ -4856,7 +4858,7 @@
         "heures_pred": {
           "ete": 13.0,
           "equinoxe": 4.0,
-          "hiver": 4.0
+          "hiver": 3.0
         },
         "heures_ref": {
           "ete": 10.0,
@@ -5047,7 +5049,7 @@
         },
         {
           "id": 31,
-          "pred": true,
+          "pred": false,
           "ref": false,
           "ambigu": false
         },
@@ -5066,11 +5068,11 @@
       ],
       "fin": {
         "nb_points": 147,
-        "bons": 138,
+        "bons": 139,
         "energie_pred": {
-          "ete": 7.115974238959587,
-          "equinoxe": 1.1900559314709436,
-          "hiver": 0.5202444881032126
+          "ete": 7.104103742966786,
+          "equinoxe": 1.3676466253290143,
+          "hiver": 0.49589232644107223
         },
         "energie_ref": {
           "ete": 5.436592318925502,
@@ -5078,9 +5080,9 @@
           "hiver": 0.4257482341945917
         },
         "heures_pred": {
-          "ete": 13.166666666666654,
-          "equinoxe": 3.333333333333332,
-          "hiver": 3.4999999999999987
+          "ete": 12.999999999999988,
+          "equinoxe": 3.666666666666665,
+          "hiver": 3.333333333333332
         },
         "heures_ref": {
           "ete": 10.833333333333329,
@@ -5092,8 +5094,8 @@
     {
       "id": "blaubeuren_outskirts",
       "version": "droite",
-      "inter_ciel": 232646.90625,
-      "union_ciel": 359552.125,
+      "inter_ciel": 251798.0,
+      "union_ciel": 355956.3125,
       "horaire": {
         "nb_points": 30,
         "bons": 28,
@@ -5320,11 +5322,11 @@
       ],
       "fin": {
         "nb_points": 177,
-        "bons": 151,
+        "bons": 155,
         "energie_pred": {
-          "ete": 4.636332465361639,
-          "equinoxe": 2.4321864310259302,
-          "hiver": 0.5344881131872611
+          "ete": 4.929621871287115,
+          "equinoxe": 2.259594412839252,
+          "hiver": 0.5268673458771224
         },
         "energie_ref": {
           "ete": 3.7732086812228562,
@@ -5332,8 +5334,8 @@
           "hiver": 0.45958510309186745
         },
         "heures_pred": {
-          "ete": 6.833333333333337,
-          "equinoxe": 5.833333333333335,
+          "ete": 7.500000000000004,
+          "equinoxe": 5.500000000000001,
           "hiver": 4.499999999999999
         },
         "heures_ref": {
@@ -5346,14 +5348,14 @@
     {
       "id": "blaubeuren_outskirts",
       "version": "incline",
-      "inter_ciel": 244681.234375,
-      "union_ciel": 376814.1875,
+      "inter_ciel": 260290.046875,
+      "union_ciel": 361241.65625,
       "horaire": {
         "nb_points": 30,
-        "bons": 25,
+        "bons": 28,
         "energie_pred": {
-          "ete": 5.887575057072745,
-          "equinoxe": 2.376659271368404,
+          "ete": 4.585276947687304,
+          "equinoxe": 1.4986763371877942,
           "hiver": 0.5101005650424976
         },
         "energie_ref": {
@@ -5362,8 +5364,8 @@
           "hiver": 0.6242353310318539
         },
         "heures_pred": {
-          "ete": 9.0,
-          "equinoxe": 6.0,
+          "ete": 7.0,
+          "equinoxe": 4.0,
           "hiver": 4.0
         },
         "heures_ref": {
@@ -5393,7 +5395,7 @@
         },
         {
           "id": 4,
-          "pred": true,
+          "pred": false,
           "ref": false,
           "ambigu": false
         },
@@ -5411,7 +5413,7 @@
         },
         {
           "id": 7,
-          "pred": true,
+          "pred": false,
           "ref": false,
           "ambigu": false
         },
@@ -5477,7 +5479,7 @@
         },
         {
           "id": 18,
-          "pred": true,
+          "pred": false,
           "ref": true,
           "ambigu": true
         },
@@ -5495,7 +5497,7 @@
         },
         {
           "id": 21,
-          "pred": true,
+          "pred": false,
           "ref": false,
           "ambigu": false
         },
@@ -5574,11 +5576,11 @@
       ],
       "fin": {
         "nb_points": 177,
-        "bons": 146,
+        "bons": 157,
         "energie_pred": {
-          "ete": 5.9292973550263195,
-          "equinoxe": 1.9298221333812213,
-          "hiver": 0.4755093150326377
+          "ete": 4.904532578062096,
+          "equinoxe": 1.7491914280312164,
+          "hiver": 0.45978957899547107
         },
         "energie_ref": {
           "ete": 3.7732086812228562,
@@ -5586,8 +5588,8 @@
           "hiver": 0.45958510309186745
         },
         "heures_pred": {
-          "ete": 8.833333333333336,
-          "equinoxe": 4.833333333333333,
+          "ete": 7.666666666666671,
+          "equinoxe": 4.499999999999999,
           "hiver": 3.9999999999999982
         },
         "heures_ref": {
@@ -5600,8 +5602,8 @@
     {
       "id": "pool",
       "version": "droite",
-      "inter_ciel": 180325.71875,
-      "union_ciel": 260291.40625,
+      "inter_ciel": 182209.21875,
+      "union_ciel": 258963.03125,
       "horaire": {
         "nb_points": 29,
         "bons": 29,
@@ -5830,8 +5832,8 @@
         "nb_points": 197,
         "bons": 192,
         "energie_pred": {
-          "ete": 2.2783532250884235,
-          "equinoxe": 1.4729219289234448,
+          "ete": 2.4042161277059275,
+          "equinoxe": 1.3834961816978808,
           "hiver": 0.0
         },
         "energie_ref": {
@@ -5840,8 +5842,8 @@
           "hiver": 0.0
         },
         "heures_pred": {
-          "ete": 3.333333333333332,
-          "equinoxe": 3.666666666666665,
+          "ete": 3.4999999999999987,
+          "equinoxe": 3.4999999999999987,
           "hiver": 0.0
         },
         "heures_ref": {
@@ -5854,13 +5856,13 @@
     {
       "id": "pool",
       "version": "incline",
-      "inter_ciel": 180904.90625,
-      "union_ciel": 258853.421875,
+      "inter_ciel": 178499.828125,
+      "union_ciel": 256567.625,
       "horaire": {
         "nb_points": 29,
         "bons": 29,
         "energie_pred": {
-          "ete": 2.4727383124651263,
+          "ete": 2.1363717508004036,
           "equinoxe": 1.4986763371877942,
           "hiver": 0.0
         },
@@ -5870,7 +5872,7 @@
           "hiver": 0.0
         },
         "heures_pred": {
-          "ete": 4.0,
+          "ete": 3.0,
           "equinoxe": 4.0,
           "hiver": 0.0
         },
@@ -5895,7 +5897,7 @@
         },
         {
           "id": 3,
-          "pred": true,
+          "pred": false,
           "ref": true,
           "ambigu": true
         },
@@ -6084,7 +6086,7 @@
         "nb_points": 197,
         "bons": 192,
         "energie_pred": {
-          "ete": 2.2482718942992523,
+          "ete": 2.192210800688465,
           "equinoxe": 1.3834961816978808,
           "hiver": 0.0
         },
@@ -6094,7 +6096,7 @@
           "hiver": 0.0
         },
         "heures_pred": {
-          "ete": 3.333333333333332,
+          "ete": 3.1666666666666656,
           "equinoxe": 3.4999999999999987,
           "hiver": 0.0
         },
@@ -6108,8 +6110,8 @@
     {
       "id": "epping_forest_02",
       "version": "droite",
-      "inter_ciel": 286089.5625,
-      "union_ciel": 305278.25,
+      "inter_ciel": 284068.125,
+      "union_ciel": 300054.25,
       "horaire": {
         "nb_points": 32,
         "bons": 32,
@@ -6336,9 +6338,9 @@
       ],
       "fin": {
         "nb_points": 199,
-        "bons": 196,
+        "bons": 198,
         "energie_pred": {
-          "ete": 3.187520325479052,
+          "ete": 2.9148957708926053,
           "equinoxe": 0.0,
           "hiver": 0.0
         },
@@ -6348,7 +6350,7 @@
           "hiver": 0.0
         },
         "heures_pred": {
-          "ete": 7.666666666666671,
+          "ete": 7.1666666666666705,
           "equinoxe": 0.0,
           "hiver": 0.0
         },
@@ -6362,8 +6364,8 @@
     {
       "id": "epping_forest_02",
       "version": "incline",
-      "inter_ciel": 282205.375,
-      "union_ciel": 303035.0,
+      "inter_ciel": 277997.3125,
+      "union_ciel": 298355.375,
       "horaire": {
         "nb_points": 32,
         "bons": 32,
@@ -6590,9 +6592,9 @@
       ],
       "fin": {
         "nb_points": 199,
-        "bons": 198,
+        "bons": 197,
         "energie_pred": {
-          "ete": 2.7467370959702753,
+          "ete": 2.7019864146618593,
           "equinoxe": 0.0,
           "hiver": 0.0
         },
@@ -6602,7 +6604,7 @@
           "hiver": 0.0
         },
         "heures_pred": {
-          "ete": 6.833333333333337,
+          "ete": 6.500000000000003,
           "equinoxe": 0.0,
           "hiver": 0.0
         },
@@ -6616,8 +6618,262 @@
     {
       "id": "woods",
       "version": "droite",
-      "inter_ciel": 86994.296875,
-      "union_ciel": 142226.75,
+      "inter_ciel": 85526.46875,
+      "union_ciel": 136152.46875,
+      "horaire": {
+        "nb_points": 28,
+        "bons": 28,
+        "energie_pred": {
+          "ete": 0.7406115261814159,
+          "equinoxe": 0.5427949756839741,
+          "hiver": 0.0
+        },
+        "energie_ref": {
+          "ete": 1.8871786940973583,
+          "equinoxe": 0.7421314215634882,
+          "hiver": 0.0
+        },
+        "heures_pred": {
+          "ete": 1.0,
+          "equinoxe": 1.0,
+          "hiver": 0.0
+        },
+        "heures_ref": {
+          "ete": 3.0,
+          "equinoxe": 2.0,
+          "hiver": 0.0
+        }
+      },
+      "points": [
+        {
+          "id": 1,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 2,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 3,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 4,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 5,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 6,
+          "pred": true,
+          "ref": true,
+          "ambigu": true
+        },
+        {
+          "id": 7,
+          "pred": false,
+          "ref": true,
+          "ambigu": true
+        },
+        {
+          "id": 8,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 9,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 10,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 11,
+          "pred": false,
+          "ref": false,
+          "ambigu": true
+        },
+        {
+          "id": 12,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 13,
+          "pred": false,
+          "ref": true,
+          "ambigu": true
+        },
+        {
+          "id": 14,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 15,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 16,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 17,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 18,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 19,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 20,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 21,
+          "pred": true,
+          "ref": true,
+          "ambigu": false
+        },
+        {
+          "id": 22,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 23,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 24,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 25,
+          "pred": false,
+          "ref": true,
+          "ambigu": true
+        },
+        {
+          "id": 26,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 27,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 28,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 29,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 30,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 31,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 32,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        },
+        {
+          "id": 33,
+          "pred": false,
+          "ref": false,
+          "ambigu": false
+        }
+      ],
+      "fin": {
+        "nb_points": 181,
+        "bons": 180,
+        "energie_pred": {
+          "ete": 0.7813809366229821,
+          "equinoxe": 0.7186433230028115,
+          "hiver": 0.0
+        },
+        "energie_ref": {
+          "ete": 1.2269083670477783,
+          "equinoxe": 0.8477546684735796,
+          "hiver": 0.020806704462092214
+        },
+        "heures_pred": {
+          "ete": 1.3333333333333333,
+          "equinoxe": 1.3333333333333333,
+          "hiver": 0.0
+        },
+        "heures_ref": {
+          "ete": 2.0,
+          "equinoxe": 1.8333333333333335,
+          "hiver": 0.16666666666666666
+        }
+      }
+    },
+    {
+      "id": "woods",
+      "version": "incline",
+      "inter_ciel": 70573.9140625,
+      "union_ciel": 128706.8515625,
       "horaire": {
         "nb_points": 28,
         "bons": 28,
@@ -6846,261 +7102,7 @@
         "nb_points": 181,
         "bons": 179,
         "energie_pred": {
-          "ete": 0.7813809366229821,
-          "equinoxe": 0.8072631848256873,
-          "hiver": 0.0
-        },
-        "energie_ref": {
-          "ete": 1.2269083670477783,
-          "equinoxe": 0.8477546684735796,
-          "hiver": 0.020806704462092214
-        },
-        "heures_pred": {
-          "ete": 1.3333333333333333,
-          "equinoxe": 1.5,
-          "hiver": 0.0
-        },
-        "heures_ref": {
-          "ete": 2.0,
-          "equinoxe": 1.8333333333333335,
-          "hiver": 0.16666666666666666
-        }
-      }
-    },
-    {
-      "id": "woods",
-      "version": "incline",
-      "inter_ciel": 70908.1875,
-      "union_ciel": 134419.84375,
-      "horaire": {
-        "nb_points": 28,
-        "bons": 28,
-        "energie_pred": {
-          "ete": 1.5508121324326352,
-          "equinoxe": 0.5427949756839741,
-          "hiver": 0.0
-        },
-        "energie_ref": {
-          "ete": 1.8871786940973583,
-          "equinoxe": 0.7421314215634882,
-          "hiver": 0.0
-        },
-        "heures_pred": {
-          "ete": 2.0,
-          "equinoxe": 1.0,
-          "hiver": 0.0
-        },
-        "heures_ref": {
-          "ete": 3.0,
-          "equinoxe": 2.0,
-          "hiver": 0.0
-        }
-      },
-      "points": [
-        {
-          "id": 1,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 2,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 3,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 4,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 5,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 6,
-          "pred": true,
-          "ref": true,
-          "ambigu": true
-        },
-        {
-          "id": 7,
-          "pred": true,
-          "ref": true,
-          "ambigu": true
-        },
-        {
-          "id": 8,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 9,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 10,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 11,
-          "pred": false,
-          "ref": false,
-          "ambigu": true
-        },
-        {
-          "id": 12,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 13,
-          "pred": false,
-          "ref": true,
-          "ambigu": true
-        },
-        {
-          "id": 14,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 15,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 16,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 17,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 18,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 19,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 20,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 21,
-          "pred": true,
-          "ref": true,
-          "ambigu": false
-        },
-        {
-          "id": 22,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 23,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 24,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 25,
-          "pred": false,
-          "ref": true,
-          "ambigu": true
-        },
-        {
-          "id": 26,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 27,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 28,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 29,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 30,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 31,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 32,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        },
-        {
-          "id": 33,
-          "pred": false,
-          "ref": false,
-          "ambigu": false
-        }
-      ],
-      "fin": {
-        "nb_points": 181,
-        "bons": 179,
-        "energie_pred": {
-          "ete": 1.0289811677873943,
+          "ete": 0.6867920022118762,
           "equinoxe": 0.6292175757772476,
           "hiver": 0.0
         },
@@ -7110,7 +7112,7 @@
           "hiver": 0.020806704462092214
         },
         "heures_pred": {
-          "ete": 1.3333333333333333,
+          "ete": 0.9999999999999999,
           "equinoxe": 1.1666666666666665,
           "hiver": 0.0
         },
@@ -7124,13 +7126,13 @@
     {
       "id": "je_gray_02",
       "version": "droite",
-      "inter_ciel": 74052.7578125,
-      "union_ciel": 126005.109375,
+      "inter_ciel": 73328.9140625,
+      "union_ciel": 119562.1640625,
       "horaire": {
         "nb_points": 29,
-        "bons": 28,
+        "bons": 29,
         "energie_pred": {
-          "ete": 1.1465671679159426,
+          "ete": 0.0,
           "equinoxe": 0.0,
           "hiver": 0.0
         },
@@ -7140,7 +7142,7 @@
           "hiver": 0.0
         },
         "heures_pred": {
-          "ete": 2.0,
+          "ete": 0.0,
           "equinoxe": 0.0,
           "hiver": 0.0
         },
@@ -7201,7 +7203,7 @@
         },
         {
           "id": 9,
-          "pred": true,
+          "pred": false,
           "ref": false,
           "ambigu": false
         },
@@ -7225,7 +7227,7 @@
         },
         {
           "id": 13,
-          "pred": true,
+          "pred": false,
           "ref": false,
           "ambigu": true
         },
@@ -7352,9 +7354,9 @@
       ],
       "fin": {
         "nb_points": 195,
-        "bons": 185,
+        "bons": 190,
         "energie_pred": {
-          "ete": 0.8655268543064801,
+          "ete": 0.5919911216289444,
           "equinoxe": 0.0,
           "hiver": 0.0
         },
@@ -7364,7 +7366,7 @@
           "hiver": 0.012443988848557172
         },
         "heures_pred": {
-          "ete": 2.1666666666666665,
+          "ete": 1.1666666666666665,
           "equinoxe": 0.0,
           "hiver": 0.0
         },
@@ -7378,13 +7380,13 @@
     {
       "id": "je_gray_02",
       "version": "incline",
-      "inter_ciel": 72850.671875,
-      "union_ciel": 117050.390625,
+      "inter_ciel": 71704.984375,
+      "union_ciel": 110598.6484375,
       "horaire": {
         "nb_points": 29,
-        "bons": 28,
+        "bons": 29,
         "energie_pred": {
-          "ete": 0.8102006062512194,
+          "ete": 0.0,
           "equinoxe": 0.0,
           "hiver": 0.0
         },
@@ -7394,7 +7396,7 @@
           "hiver": 0.0
         },
         "heures_pred": {
-          "ete": 1.0,
+          "ete": 0.0,
           "equinoxe": 0.0,
           "hiver": 0.0
         },
@@ -7455,7 +7457,7 @@
         },
         {
           "id": 9,
-          "pred": true,
+          "pred": false,
           "ref": false,
           "ambigu": false
         },
@@ -7606,9 +7608,9 @@
       ],
       "fin": {
         "nb_points": 195,
-        "bons": 191,
+        "bons": 193,
         "energie_pred": {
-          "ete": 0.685093149494711,
+          "ete": 0.411492334570725,
           "equinoxe": 0.0,
           "hiver": 0.0
         },
@@ -7618,7 +7620,7 @@
           "hiver": 0.012443988848557172
         },
         "heures_pred": {
-          "ete": 0.8333333333333333,
+          "ete": 0.5,
           "equinoxe": 0.0,
           "hiver": 0.0
         },
@@ -7632,8 +7634,8 @@
     {
       "id": "studio_garden",
       "version": "droite",
-      "inter_ciel": 117917.5546875,
-      "union_ciel": 147956.78125,
+      "inter_ciel": 115843.046875,
+      "union_ciel": 146720.875,
       "horaire": {
         "nb_points": 32,
         "bons": 32,
@@ -7860,9 +7862,9 @@
       ],
       "fin": {
         "nb_points": 202,
-        "bons": 199,
+        "bons": 197,
         "energie_pred": {
-          "ete": 0.8315571851788686,
+          "ete": 1.089397975105237,
           "equinoxe": 2.9036513838349833,
           "hiver": 0.46879492993098476
         },
@@ -7872,7 +7874,7 @@
           "hiver": 0.4859392412807695
         },
         "heures_pred": {
-          "ete": 1.1666666666666665,
+          "ete": 1.5,
           "equinoxe": 6.833333333333337,
           "hiver": 2.8333333333333326
         },
@@ -7886,8 +7888,8 @@
     {
       "id": "studio_garden",
       "version": "incline",
-      "inter_ciel": 118100.53125,
-      "union_ciel": 145266.09375,
+      "inter_ciel": 116173.4140625,
+      "union_ciel": 140735.703125,
       "horaire": {
         "nb_points": 32,
         "bons": 32,
@@ -8140,14 +8142,14 @@
     {
       "id": "aloe_farm_shade_house",
       "version": "droite",
-      "inter_ciel": 429288.9375,
-      "union_ciel": 487839.5625,
+      "inter_ciel": 291129.09375,
+      "union_ciel": 472613.0625,
       "horaire": {
         "nb_points": 31,
-        "bons": 28,
+        "bons": 22,
         "energie_pred": {
-          "ete": 7.218551641287369,
-          "equinoxe": 2.5759957172479178,
+          "ete": 2.7047783282806406,
+          "equinoxe": 2.033200741563944,
           "hiver": 0.0
         },
         "energie_ref": {
@@ -8156,8 +8158,8 @@
           "hiver": 0.0
         },
         "heures_pred": {
-          "ete": 13.0,
-          "equinoxe": 7.0,
+          "ete": 8.0,
+          "equinoxe": 6.0,
           "hiver": 0.0
         },
         "heures_ref": {
@@ -8169,7 +8171,7 @@
       "points": [
         {
           "id": 1,
-          "pred": false,
+          "pred": true,
           "ref": true,
           "ambigu": false
         },
@@ -8193,37 +8195,37 @@
         },
         {
           "id": 5,
-          "pred": true,
+          "pred": false,
           "ref": true,
           "ambigu": false
         },
         {
           "id": 6,
-          "pred": true,
+          "pred": false,
           "ref": true,
           "ambigu": false
         },
         {
           "id": 7,
-          "pred": true,
+          "pred": false,
           "ref": true,
           "ambigu": false
         },
         {
           "id": 8,
-          "pred": true,
+          "pred": false,
           "ref": true,
           "ambigu": false
         },
         {
           "id": 9,
-          "pred": true,
+          "pred": false,
           "ref": true,
           "ambigu": false
         },
         {
           "id": 10,
-          "pred": true,
+          "pred": false,
           "ref": true,
           "ambigu": false
         },
@@ -8289,7 +8291,7 @@
         },
         {
           "id": 21,
-          "pred": true,
+          "pred": false,
           "ref": true,
           "ambigu": false
         },
@@ -8368,10 +8370,10 @@
       ],
       "fin": {
         "nb_points": 188,
-        "bons": 174,
+        "bons": 134,
         "energie_pred": {
-          "ete": 6.801272377642107,
-          "equinoxe": 2.9116535056266586,
+          "ete": 2.9587976092392028,
+          "equinoxe": 1.6594472822008957,
           "hiver": 0.0
         },
         "energie_ref": {
@@ -8380,8 +8382,8 @@
           "hiver": 0.0
         },
         "heures_pred": {
-          "ete": 12.49999999999999,
-          "equinoxe": 7.666666666666671,
+          "ete": 7.666666666666671,
+          "equinoxe": 5.166666666666667,
           "hiver": 0.0
         },
         "heures_ref": {
@@ -8394,15 +8396,15 @@
     {
       "id": "aloe_farm_shade_house",
       "version": "incline",
-      "inter_ciel": 426051.625,
-      "union_ciel": 482748.6875,
+      "inter_ciel": 308267.25,
+      "union_ciel": 465061.9375,
       "horaire": {
         "nb_points": 31,
-        "bons": 29,
+        "bons": 19,
         "energie_pred": {
-          "ete": 7.27179181742022,
-          "equinoxe": 2.5759957172479178,
-          "hiver": 0.11413476598935636
+          "ete": 2.5231311084353636,
+          "equinoxe": 0.9806834922000582,
+          "hiver": 0.0
         },
         "energie_ref": {
           "ete": 7.27179181742022,
@@ -8410,9 +8412,9 @@
           "hiver": 0.0
         },
         "heures_pred": {
-          "ete": 14.0,
-          "equinoxe": 7.0,
-          "hiver": 1.0
+          "ete": 7.0,
+          "equinoxe": 3.0,
+          "hiver": 0.0
         },
         "heures_ref": {
           "ete": 14.0,
@@ -8447,37 +8449,37 @@
         },
         {
           "id": 5,
-          "pred": true,
+          "pred": false,
           "ref": true,
           "ambigu": false
         },
         {
           "id": 6,
-          "pred": true,
+          "pred": false,
           "ref": true,
           "ambigu": false
         },
         {
           "id": 7,
-          "pred": true,
+          "pred": false,
           "ref": true,
           "ambigu": false
         },
         {
           "id": 8,
-          "pred": true,
+          "pred": false,
           "ref": true,
           "ambigu": false
         },
         {
           "id": 9,
-          "pred": true,
+          "pred": false,
           "ref": true,
           "ambigu": false
         },
         {
           "id": 10,
-          "pred": true,
+          "pred": false,
           "ref": true,
           "ambigu": false
         },
@@ -8501,7 +8503,7 @@
         },
         {
           "id": 14,
-          "pred": true,
+          "pred": false,
           "ref": true,
           "ambigu": false
         },
@@ -8519,13 +8521,13 @@
         },
         {
           "id": 17,
-          "pred": true,
+          "pred": false,
           "ref": true,
           "ambigu": false
         },
         {
           "id": 18,
-          "pred": true,
+          "pred": false,
           "ref": true,
           "ambigu": true
         },
@@ -8537,13 +8539,13 @@
         },
         {
           "id": 20,
-          "pred": true,
+          "pred": false,
           "ref": true,
           "ambigu": false
         },
         {
           "id": 21,
-          "pred": true,
+          "pred": false,
           "ref": true,
           "ambigu": false
         },
@@ -8609,7 +8611,7 @@
         },
         {
           "id": 32,
-          "pred": true,
+          "pred": false,
           "ref": false,
           "ambigu": true
         },
@@ -8622,11 +8624,11 @@
       ],
       "fin": {
         "nb_points": 189,
-        "bons": 173,
+        "bons": 128,
         "energie_pred": {
-          "ete": 6.810145740330915,
-          "equinoxe": 2.9518295047245378,
-          "hiver": 0.14412420986823002
+          "ete": 3.044115872238808,
+          "equinoxe": 0.9955205360283051,
+          "hiver": 0.0
         },
         "energie_ref": {
           "ete": 7.261540449693183,
@@ -8634,9 +8636,9 @@
           "hiver": 0.0
         },
         "heures_pred": {
-          "ete": 12.666666666666655,
-          "equinoxe": 8.166666666666671,
-          "hiver": 1.1666666666666665
+          "ete": 7.666666666666671,
+          "equinoxe": 3.333333333333332,
+          "hiver": 0.0
         },
         "heures_ref": {
           "ete": 13.666666666666652,
@@ -8648,15 +8650,15 @@
     {
       "id": "urban_street_03",
       "version": "droite",
-      "inter_ciel": 394265.1875,
-      "union_ciel": 407186.0625,
+      "inter_ciel": 392617.875,
+      "union_ciel": 404873.0625,
       "horaire": {
         "nb_points": 32,
         "bons": 31,
         "energie_pred": {
           "ete": 7.036904421442092,
           "equinoxe": 3.070217727768432,
-          "hiver": 0.2811371617226467
+          "hiver": 0.16700239573329032
         },
         "energie_ref": {
           "ete": 7.036904421442092,
@@ -8666,7 +8668,7 @@
         "heures_pred": {
           "ete": 12.0,
           "equinoxe": 8.0,
-          "hiver": 2.0
+          "hiver": 1.0
         },
         "heures_ref": {
           "ete": 12.0,
@@ -8839,7 +8841,7 @@
         },
         {
           "id": 28,
-          "pred": true,
+          "pred": false,
           "ref": false,
           "ambigu": true
         },
@@ -8880,7 +8882,7 @@
         "energie_pred": {
           "ete": 7.052635506665037,
           "equinoxe": 3.151288187126413,
-          "hiver": 0.16633946575507835
+          "hiver": 0.14731700475685233
         },
         "energie_ref": {
           "ete": 7.052635506665037,
@@ -8890,7 +8892,7 @@
         "heures_pred": {
           "ete": 11.999999999999991,
           "equinoxe": 8.000000000000005,
-          "hiver": 1.1666666666666665
+          "hiver": 0.9999999999999999
         },
         "heures_ref": {
           "ete": 11.999999999999991,
@@ -8902,8 +8904,8 @@
     {
       "id": "urban_street_03",
       "version": "incline",
-      "inter_ciel": 394087.75,
-      "union_ciel": 406033.15625,
+      "inter_ciel": 392038.34375,
+      "union_ciel": 404016.0625,
       "horaire": {
         "nb_points": 32,
         "bons": 31,
@@ -9134,7 +9136,7 @@
         "energie_pred": {
           "ete": 7.052635506665037,
           "equinoxe": 3.0886545361299946,
-          "hiver": 0.14731700475685233
+          "hiver": 0.1265103002947601
         },
         "energie_ref": {
           "ete": 7.052635506665037,
@@ -9144,7 +9146,7 @@
         "heures_pred": {
           "ete": 11.999999999999991,
           "equinoxe": 7.833333333333338,
-          "hiver": 0.9999999999999999
+          "hiver": 0.8333333333333333
         },
         "heures_ref": {
           "ete": 11.999999999999991,
@@ -9156,15 +9158,15 @@
     {
       "id": "missile_launch_facility_02",
       "version": "droite",
-      "inter_ciel": 499257.53125,
-      "union_ciel": 527439.0,
+      "inter_ciel": 504303.3125,
+      "union_ciel": 530816.875,
       "horaire": {
         "nb_points": 30,
-        "bons": 28,
+        "bons": 30,
         "energie_pred": {
-          "ete": 7.27179181742022,
+          "ete": 7.090144597574943,
           "equinoxe": 3.540147650059562,
-          "hiver": 0.0
+          "hiver": 0.30013718545168666
         },
         "energie_ref": {
           "ete": 7.090144597574943,
@@ -9172,9 +9174,9 @@
           "hiver": 0.3430981693092072
         },
         "heures_pred": {
-          "ete": 14.0,
+          "ete": 13.0,
           "equinoxe": 9.0,
-          "hiver": 0.0
+          "hiver": 2.0
         },
         "heures_ref": {
           "ete": 13.0,
@@ -9263,7 +9265,7 @@
         },
         {
           "id": 14,
-          "pred": true,
+          "pred": false,
           "ref": false,
           "ambigu": false
         },
@@ -9359,7 +9361,7 @@
         },
         {
           "id": 30,
-          "pred": false,
+          "pred": true,
           "ref": true,
           "ambigu": true
         },
@@ -9371,7 +9373,7 @@
         },
         {
           "id": 32,
-          "pred": false,
+          "pred": true,
           "ref": true,
           "ambigu": false
         },
@@ -9384,11 +9386,11 @@
       ],
       "fin": {
         "nb_points": 191,
-        "bons": 184,
+        "bons": 189,
         "energie_pred": {
-          "ete": 7.207431989146479,
-          "equinoxe": 3.4964837365129053,
-          "hiver": 0.0
+          "ete": 7.1771574525055994,
+          "equinoxe": 3.5126101783183534,
+          "hiver": 0.1805886842887161
         },
         "energie_ref": {
           "ete": 7.1771574525055994,
@@ -9396,9 +9398,9 @@
           "hiver": 0.20320084700854085
         },
         "heures_pred": {
-          "ete": 13.833333333333318,
-          "equinoxe": 9.333333333333334,
-          "hiver": 0.0
+          "ete": 13.666666666666652,
+          "equinoxe": 9.000000000000002,
+          "hiver": 1.3333333333333333
         },
         "heures_ref": {
           "ete": 13.666666666666652,
@@ -9410,15 +9412,15 @@
     {
       "id": "missile_launch_facility_02",
       "version": "incline",
-      "inter_ciel": 495054.8125,
-      "union_ciel": 525671.25,
+      "inter_ciel": 499030.03125,
+      "union_ciel": 525676.1875,
       "horaire": {
         "nb_points": 30,
-        "bons": 28,
+        "bons": 30,
         "energie_pred": {
-          "ete": 7.27179181742022,
+          "ete": 7.090144597574943,
           "equinoxe": 3.540147650059562,
-          "hiver": 0.0
+          "hiver": 0.11413476598935636
         },
         "energie_ref": {
           "ete": 7.090144597574943,
@@ -9426,9 +9428,9 @@
           "hiver": 0.3430981693092072
         },
         "heures_pred": {
-          "ete": 14.0,
+          "ete": 13.0,
           "equinoxe": 9.0,
-          "hiver": 0.0
+          "hiver": 1.0
         },
         "heures_ref": {
           "ete": 13.0,
@@ -9517,7 +9519,7 @@
         },
         {
           "id": 14,
-          "pred": true,
+          "pred": false,
           "ref": false,
           "ambigu": false
         },
@@ -9625,7 +9627,7 @@
         },
         {
           "id": 32,
-          "pred": false,
+          "pred": true,
           "ref": true,
           "ambigu": false
         },
@@ -9638,11 +9640,11 @@
       ],
       "fin": {
         "nb_points": 190,
-        "bons": 183,
+        "bons": 185,
         "energie_pred": {
-          "ete": 7.207431989146479,
-          "equinoxe": 3.4964837365129053,
-          "hiver": 0.03233556984625861
+          "ete": 7.176270017815809,
+          "equinoxe": 3.520359353541242,
+          "hiver": 0.14301880375442566
         },
         "energie_ref": {
           "ete": 7.1771574525055994,
@@ -9650,9 +9652,9 @@
           "hiver": 0.20320084700854085
         },
         "heures_pred": {
-          "ete": 13.833333333333318,
-          "equinoxe": 9.333333333333334,
-          "hiver": 0.3333333333333333
+          "ete": 13.499999999999986,
+          "equinoxe": 9.000000000000002,
+          "hiver": 1.3333333333333333
         },
         "heures_ref": {
           "ete": 13.666666666666652,
@@ -9664,8 +9666,8 @@
     {
       "id": "snowy_hillside",
       "version": "droite",
-      "inter_ciel": 415794.21875,
-      "union_ciel": 431851.59375,
+      "inter_ciel": 417365.125,
+      "union_ciel": 430675.1875,
       "horaire": {
         "nb_points": 33,
         "bons": 33,
@@ -9892,11 +9894,11 @@
       ],
       "fin": {
         "nb_points": 199,
-        "bons": 197,
+        "bons": 198,
         "energie_pred": {
           "ete": 6.20086885077665,
           "equinoxe": 2.5706984719056076,
-          "hiver": 0.4392152393517427
+          "hiver": 0.42616088663055945
         },
         "energie_ref": {
           "ete": 6.200986049262399,
@@ -9918,8 +9920,8 @@
     {
       "id": "snowy_hillside",
       "version": "incline",
-      "inter_ciel": 414659.9375,
-      "union_ciel": 430821.125,
+      "inter_ciel": 415048.78125,
+      "union_ciel": 430233.03125,
       "horaire": {
         "nb_points": 33,
         "bons": 33,
@@ -10146,11 +10148,11 @@
       ],
       "fin": {
         "nb_points": 199,
-        "bons": 196,
+        "bons": 198,
         "energie_pred": {
-          "ete": 6.194659157937017,
-          "equinoxe": 2.563073279518559,
-          "hiver": 0.4090165752807749
+          "ete": 6.20086885077665,
+          "equinoxe": 2.5706984719056076,
+          "hiver": 0.42616088663055945
         },
         "energie_ref": {
           "ete": 6.200986049262399,
@@ -10158,9 +10160,9 @@
           "hiver": 0.42616088663055945
         },
         "heures_pred": {
-          "ete": 10.499999999999996,
-          "equinoxe": 6.500000000000003,
-          "hiver": 2.4999999999999996
+          "ete": 10.666666666666663,
+          "equinoxe": 6.66666666666667,
+          "hiver": 2.666666666666666
         },
         "heures_ref": {
           "ete": 10.833333333333329,
@@ -10172,8 +10174,8 @@
     {
       "id": "lenong_3",
       "version": "droite",
-      "inter_ciel": 606734.3125,
-      "union_ciel": 618196.0,
+      "inter_ciel": 607453.9375,
+      "union_ciel": 617191.5625,
       "horaire": {
         "nb_points": 33,
         "bons": 33,
@@ -10426,8 +10428,8 @@
     {
       "id": "lenong_3",
       "version": "incline",
-      "inter_ciel": 606673.375,
-      "union_ciel": 618062.375,
+      "inter_ciel": 604843.125,
+      "union_ciel": 616661.875,
       "horaire": {
         "nb_points": 33,
         "bons": 33,
@@ -10657,8 +10659,8 @@
         "bons": 202,
         "energie_pred": {
           "ete": 7.253030564195285,
-          "equinoxe": 3.6671236282450765,
-          "hiver": 0.8328111380256126
+          "equinoxe": 3.666137520478251,
+          "hiver": 0.8306972339003413
         },
         "energie_ref": {
           "ete": 7.273837574518003,
@@ -10667,8 +10669,8 @@
         },
         "heures_pred": {
           "ete": 13.833333333333318,
-          "equinoxe": 11.499999999999993,
-          "hiver": 7.3333333333333375
+          "equinoxe": 11.333333333333327,
+          "hiver": 7.1666666666666705
         },
         "heures_ref": {
           "ete": 14.16666666666665,
@@ -10680,8 +10682,8 @@
     {
       "id": "potsdamer_platz",
       "version": "droite",
-      "inter_ciel": 375036.1875,
-      "union_ciel": 400683.6875,
+      "inter_ciel": 375515.5,
+      "union_ciel": 397662.875,
       "horaire": {
         "nb_points": 32,
         "bons": 30,
@@ -10908,11 +10910,11 @@
       ],
       "fin": {
         "nb_points": 200,
-        "bons": 191,
+        "bons": 189,
         "energie_pred": {
-          "ete": 7.00905241916722,
+          "ete": 7.185374066943061,
           "equinoxe": 3.181651185221197,
-          "hiver": 0.5454672043664446
+          "hiver": 0.5145562098328041
         },
         "energie_ref": {
           "ete": 7.114314698071542,
@@ -10920,9 +10922,9 @@
           "hiver": 0.5941333300844447
         },
         "heures_pred": {
-          "ete": 12.666666666666655,
+          "ete": 12.999999999999988,
           "equinoxe": 8.000000000000005,
-          "hiver": 3.8333333333333317
+          "hiver": 3.666666666666665
         },
         "heures_ref": {
           "ete": 13.166666666666654,
@@ -10934,8 +10936,8 @@
     {
       "id": "potsdamer_platz",
       "version": "incline",
-      "inter_ciel": 378126.4375,
-      "union_ciel": 405095.6875,
+      "inter_ciel": 378709.28125,
+      "union_ciel": 400781.28125,
       "horaire": {
         "nb_points": 32,
         "bons": 31,
@@ -11162,10 +11164,10 @@
       ],
       "fin": {
         "nb_points": 200,
-        "bons": 193,
+        "bons": 194,
         "energie_pred": {
-          "ete": 6.923810150457684,
-          "equinoxe": 3.167470032485626,
+          "ete": 7.017925781856028,
+          "equinoxe": 3.181651185221197,
           "hiver": 0.5718140429540359
         },
         "energie_ref": {
@@ -11174,8 +11176,8 @@
           "hiver": 0.5941333300844447
         },
         "heures_pred": {
-          "ete": 12.666666666666655,
-          "equinoxe": 7.833333333333338,
+          "ete": 12.833333333333321,
+          "equinoxe": 8.000000000000005,
           "hiver": 4.166666666666665
         },
         "heures_ref": {
@@ -11188,8 +11190,8 @@
     {
       "id": "belfast_open_field",
       "version": "droite",
-      "inter_ciel": 549305.625,
-      "union_ciel": 561742.625,
+      "inter_ciel": 546192.625,
+      "union_ciel": 557904.875,
       "horaire": {
         "nb_points": 32,
         "bons": 31,
@@ -11420,7 +11422,7 @@
         "energie_pred": {
           "ete": 7.261540449693183,
           "equinoxe": 3.156146447757449,
-          "hiver": 0.70235279984691
+          "hiver": 0.6970656793541793
         },
         "energie_ref": {
           "ete": 7.252667087004375,
@@ -11430,7 +11432,7 @@
         "heures_pred": {
           "ete": 13.666666666666652,
           "equinoxe": 8.166666666666671,
-          "hiver": 5.0
+          "hiver": 4.833333333333333
         },
         "heures_ref": {
           "ete": 13.499999999999986,
@@ -11442,8 +11444,8 @@
     {
       "id": "belfast_open_field",
       "version": "incline",
-      "inter_ciel": 548451.0625,
-      "union_ciel": 561080.0,
+      "inter_ciel": 545716.4375,
+      "union_ciel": 558514.9375,
       "horaire": {
         "nb_points": 32,
         "bons": 31,
@@ -11672,9 +11674,9 @@
         "nb_points": 201,
         "bons": 197,
         "energie_pred": {
-          "ete": 7.267815271634604,
-          "equinoxe": 3.2154615952561483,
-          "hiver": 0.7231595043090022
+          "ete": 7.252667087004375,
+          "equinoxe": 3.2106033346251124,
+          "hiver": 0.7178723838162715
         },
         "energie_ref": {
           "ete": 7.252667087004375,
@@ -11682,9 +11684,9 @@
           "hiver": 0.7095129638231634
         },
         "heures_pred": {
-          "ete": 13.666666666666652,
-          "equinoxe": 8.333333333333337,
-          "hiver": 5.166666666666667
+          "ete": 13.499999999999986,
+          "equinoxe": 8.166666666666671,
+          "hiver": 5.0
         },
         "heures_ref": {
           "ete": 13.499999999999986,
@@ -11696,8 +11698,8 @@
     {
       "id": "snow_field_2",
       "version": "droite",
-      "inter_ciel": 652480.625,
-      "union_ciel": 660194.3125,
+      "inter_ciel": 651031.8125,
+      "union_ciel": 656410.75,
       "horaire": {
         "nb_points": 33,
         "bons": 33,
@@ -11950,8 +11952,8 @@
     {
       "id": "snow_field_2",
       "version": "incline",
-      "inter_ciel": 651578.875,
-      "union_ciel": 663234.0,
+      "inter_ciel": 647847.3125,
+      "union_ciel": 657799.375,
       "horaire": {
         "nb_points": 33,
         "bons": 33,
@@ -12204,8 +12206,8 @@
     {
       "id": "rural_asphalt_road",
       "version": "droite",
-      "inter_ciel": 598502.375,
-      "union_ciel": 608884.0625,
+      "inter_ciel": 596768.5625,
+      "union_ciel": 608129.5,
       "horaire": {
         "nb_points": 33,
         "bons": 32,
@@ -12432,11 +12434,11 @@
       ],
       "fin": {
         "nb_points": 207,
-        "bons": 203,
+        "bons": 204,
         "energie_pred": {
           "ete": 7.320769407785164,
-          "equinoxe": 3.6586857054272186,
-          "hiver": 0.7877034723054396
+          "equinoxe": 3.6510605130401697,
+          "hiver": 0.7692304146607549
         },
         "energie_ref": {
           "ete": 7.320769407785164,
@@ -12445,8 +12447,8 @@
         },
         "heures_pred": {
           "ete": 15.166666666666647,
-          "equinoxe": 10.999999999999995,
-          "hiver": 5.833333333333335
+          "equinoxe": 10.833333333333329,
+          "hiver": 5.500000000000001
         },
         "heures_ref": {
           "ete": 15.166666666666647,
@@ -12458,15 +12460,15 @@
     {
       "id": "rural_asphalt_road",
       "version": "incline",
-      "inter_ciel": 597535.3125,
-      "union_ciel": 607103.0,
+      "inter_ciel": 595944.625,
+      "union_ciel": 606597.6875,
       "horaire": {
         "nb_points": 33,
-        "bons": 33,
+        "bons": 32,
         "energie_pred": {
           "ete": 7.325031993553071,
           "equinoxe": 3.6693366142296022,
-          "hiver": 0.7482767429076237
+          "hiver": 0.7912377267651443
         },
         "energie_ref": {
           "ete": 7.325031993553071,
@@ -12476,7 +12478,7 @@
         "heures_pred": {
           "ete": 15.0,
           "equinoxe": 11.0,
-          "hiver": 5.0
+          "hiver": 6.0
         },
         "heures_ref": {
           "ete": 15.0,
@@ -12643,7 +12645,7 @@
         },
         {
           "id": 27,
-          "pred": false,
+          "pred": true,
           "ref": false,
           "ambigu": false
         },
@@ -12686,11 +12688,11 @@
       ],
       "fin": {
         "nb_points": 207,
-        "bons": 207,
+        "bons": 205,
         "energie_pred": {
           "ete": 7.320769407785164,
-          "equinoxe": 3.657699597660393,
-          "hiver": 0.7620702506845015
+          "equinoxe": 3.6500744052733443,
+          "hiver": 0.7692304146607549
         },
         "energie_ref": {
           "ete": 7.320769407785164,
@@ -12699,8 +12701,8 @@
         },
         "heures_pred": {
           "ete": 15.166666666666647,
-          "equinoxe": 10.833333333333329,
-          "hiver": 5.333333333333334
+          "equinoxe": 10.666666666666663,
+          "hiver": 5.500000000000001
         },
         "heures_ref": {
           "ete": 15.166666666666647,
@@ -12712,8 +12714,8 @@
     {
       "id": "white_cliff_top",
       "version": "droite",
-      "inter_ciel": 652391.4375,
-      "union_ciel": 675587.25,
+      "inter_ciel": 652442.4375,
+      "union_ciel": 665135.5,
       "horaire": {
         "nb_points": 33,
         "bons": 33,
@@ -12966,8 +12968,8 @@
     {
       "id": "white_cliff_top",
       "version": "incline",
-      "inter_ciel": 652856.5,
-      "union_ciel": 674229.375,
+      "inter_ciel": 651916.0,
+      "union_ciel": 665207.3125,
       "horaire": {
         "nb_points": 33,
         "bons": 33,
@@ -13220,8 +13222,8 @@
     {
       "id": "rosendal_mountain_midmorning",
       "version": "droite",
-      "inter_ciel": 623646.5,
-      "union_ciel": 635031.1875,
+      "inter_ciel": 622632.75,
+      "union_ciel": 628581.8125,
       "horaire": {
         "nb_points": 33,
         "bons": 33,
@@ -13474,8 +13476,8 @@
     {
       "id": "rosendal_mountain_midmorning",
       "version": "incline",
-      "inter_ciel": 623883.25,
-      "union_ciel": 637222.0,
+      "inter_ciel": 622634.25,
+      "union_ciel": 627598.375,
       "horaire": {
         "nb_points": 33,
         "bons": 33,
@@ -13702,10 +13704,10 @@
       ],
       "fin": {
         "nb_points": 206,
-        "bons": 205,
+        "bons": 206,
         "energie_pred": {
           "ete": 7.301743689830824,
-          "equinoxe": 3.6635439660582545,
+          "equinoxe": 3.6586857054272186,
           "hiver": 0.8337979126008596
         },
         "energie_ref": {
@@ -13715,7 +13717,7 @@
         },
         "heures_pred": {
           "ete": 14.666666666666648,
-          "equinoxe": 11.16666666666666,
+          "equinoxe": 10.999999999999995,
           "hiver": 7.500000000000004
         },
         "heures_ref": {
@@ -13728,14 +13730,14 @@
     {
       "id": "glencairn_expressway",
       "version": "droite",
-      "inter_ciel": 522189.21875,
-      "union_ciel": 532529.0,
+      "inter_ciel": 521215.0,
+      "union_ciel": 529631.9375,
       "horaire": {
         "nb_points": 33,
-        "bons": 31,
+        "bons": 32,
         "energie_pred": {
           "ete": 7.090144597574943,
-          "equinoxe": 3.604742132144582,
+          "equinoxe": 3.540147650059562,
           "hiver": 0.7482767429076237
         },
         "energie_ref": {
@@ -13745,7 +13747,7 @@
         },
         "heures_pred": {
           "ete": 13.0,
-          "equinoxe": 10.0,
+          "equinoxe": 9.0,
           "hiver": 5.0
         },
         "heures_ref": {
@@ -13907,7 +13909,7 @@
         },
         {
           "id": 26,
-          "pred": true,
+          "pred": false,
           "ref": false,
           "ambigu": false
         },
@@ -13956,10 +13958,10 @@
       ],
       "fin": {
         "nb_points": 207,
-        "bons": 203,
+        "bons": 204,
         "energie_pred": {
           "ete": 7.013911040135969,
-          "equinoxe": 3.5160066112054844,
+          "equinoxe": 3.505240864191314,
           "hiver": 0.7955451179060282
         },
         "energie_ref": {
@@ -13969,7 +13971,7 @@
         },
         "heures_pred": {
           "ete": 12.999999999999988,
-          "equinoxe": 9.166666666666668,
+          "equinoxe": 9.000000000000002,
           "hiver": 5.833333333333335
         },
         "heures_ref": {
@@ -13982,8 +13984,8 @@
     {
       "id": "glencairn_expressway",
       "version": "incline",
-      "inter_ciel": 521200.84375,
-      "union_ciel": 528577.1875,
+      "inter_ciel": 519813.0625,
+      "union_ciel": 526919.5625,
       "horaire": {
         "nb_points": 33,
         "bons": 32,
@@ -14212,9 +14214,9 @@
         "nb_points": 207,
         "bons": 203,
         "energie_pred": {
-          "ete": 7.061188211374459,
+          "ete": 7.060300776684668,
           "equinoxe": 3.505240864191314,
-          "hiver": 0.7955451179060282
+          "hiver": 0.7864117679275733
         },
         "energie_ref": {
           "ete": 7.013911040135969,
@@ -14222,9 +14224,9 @@
           "hiver": 0.7864117679275733
         },
         "heures_pred": {
-          "ete": 13.166666666666654,
+          "ete": 12.999999999999988,
           "equinoxe": 9.000000000000002,
-          "hiver": 5.833333333333335
+          "hiver": 5.666666666666668
         },
         "heures_ref": {
           "ete": 12.999999999999988,
@@ -14236,8 +14238,8 @@
     {
       "id": "overcast_soil_2",
       "version": "droite",
-      "inter_ciel": 619118.375,
-      "union_ciel": 637665.25,
+      "inter_ciel": 616291.75,
+      "union_ciel": 633931.5,
       "horaire": {
         "nb_points": 33,
         "bons": 32,
@@ -14490,8 +14492,8 @@
     {
       "id": "overcast_soil_2",
       "version": "incline",
-      "inter_ciel": 616914.25,
-      "union_ciel": 636997.375,
+      "inter_ciel": 613932.0,
+      "union_ciel": 631026.4375,
       "horaire": {
         "nb_points": 33,
         "bons": 32,
@@ -14718,11 +14720,11 @@
       ],
       "fin": {
         "nb_points": 203,
-        "bons": 196,
+        "bons": 198,
         "energie_pred": {
           "ete": 7.323801612034243,
-          "equinoxe": 3.6586857054272186,
-          "hiver": 0.8116747729021153
+          "equinoxe": 3.65106051304017,
+          "hiver": 0.8080963387242022
         },
         "energie_ref": {
           "ete": 7.323801612034243,
@@ -14731,8 +14733,8 @@
         },
         "heures_pred": {
           "ete": 15.499999999999979,
-          "equinoxe": 10.999999999999995,
-          "hiver": 7.0000000000000036
+          "equinoxe": 10.833333333333329,
+          "hiver": 6.833333333333337
         },
         "heures_ref": {
           "ete": 15.499999999999979,
@@ -14744,13 +14746,13 @@
     {
       "id": "bloem_olive_house",
       "version": "droite",
-      "inter_ciel": 307515.09375,
-      "union_ciel": 327241.0625,
+      "inter_ciel": 305846.84375,
+      "union_ciel": 324207.0625,
       "horaire": {
         "nb_points": 32,
-        "bons": 30,
+        "bons": 31,
         "energie_pred": {
-          "ete": 6.261680532775998,
+          "ete": 5.925313971111274,
           "equinoxe": 2.024939753483354,
           "hiver": 0.6341419769182673
         },
@@ -14760,7 +14762,7 @@
           "hiver": 0.5200072109289109
         },
         "heures_pred": {
-          "ete": 11.0,
+          "ete": 10.0,
           "equinoxe": 4.0,
           "hiver": 4.0
         },
@@ -14785,7 +14787,7 @@
         },
         {
           "id": 3,
-          "pred": true,
+          "pred": false,
           "ref": false,
           "ambigu": false
         },
@@ -14972,11 +14974,11 @@
       ],
       "fin": {
         "nb_points": 202,
-        "bons": 193,
+        "bons": 196,
         "energie_pred": {
-          "ete": 5.735299779490559,
-          "equinoxe": 2.0348945690295106,
-          "hiver": 0.5692799150982716
+          "ete": 5.5131861547225025,
+          "equinoxe": 1.9632135951279366,
+          "hiver": 0.5233457556640917
         },
         "energie_ref": {
           "ete": 5.517128817148402,
@@ -14984,9 +14986,9 @@
           "hiver": 0.4159744377491147
         },
         "heures_pred": {
-          "ete": 9.833333333333332,
-          "equinoxe": 3.9999999999999982,
-          "hiver": 3.4999999999999987
+          "ete": 9.166666666666668,
+          "equinoxe": 3.8333333333333317,
+          "hiver": 3.1666666666666656
         },
         "heures_ref": {
           "ete": 9.333333333333334,
@@ -14998,13 +15000,13 @@
     {
       "id": "bloem_olive_house",
       "version": "incline",
-      "inter_ciel": 305438.375,
-      "union_ciel": 328412.9375,
+      "inter_ciel": 303958.875,
+      "union_ciel": 324442.5,
       "horaire": {
         "nb_points": 32,
-        "bons": 30,
+        "bons": 29,
         "energie_pred": {
-          "ete": 6.261680532775998,
+          "ete": 5.769583029641775,
           "equinoxe": 2.024939753483354,
           "hiver": 0.6341419769182673
         },
@@ -15014,7 +15016,7 @@
           "hiver": 0.5200072109289109
         },
         "heures_pred": {
-          "ete": 11.0,
+          "ete": 10.0,
           "equinoxe": 4.0,
           "hiver": 4.0
         },
@@ -15045,7 +15047,7 @@
         },
         {
           "id": 4,
-          "pred": true,
+          "pred": false,
           "ref": true,
           "ambigu": false
         },
@@ -15226,11 +15228,11 @@
       ],
       "fin": {
         "nb_points": 202,
-        "bons": 188,
+        "bons": 194,
         "energie_pred": {
-          "ete": 6.001282235825174,
-          "equinoxe": 2.0348945690295106,
-          "hiver": 0.5692799150982716
+          "ete": 5.633837771329269,
+          "equinoxe": 1.9632135951279366,
+          "hiver": 0.46356740101388316
         },
         "energie_ref": {
           "ete": 5.517128817148402,
@@ -15238,9 +15240,9 @@
           "hiver": 0.4159744377491147
         },
         "heures_pred": {
-          "ete": 10.33333333333333,
-          "equinoxe": 3.9999999999999982,
-          "hiver": 3.4999999999999987
+          "ete": 9.5,
+          "equinoxe": 3.8333333333333317,
+          "hiver": 2.8333333333333326
         },
         "heures_ref": {
           "ete": 9.333333333333334,

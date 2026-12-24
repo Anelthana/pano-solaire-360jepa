@@ -6,47 +6,47 @@
   },
   "methodes": [
     {
-      "energie_estimee": false,
+      "energie_estimee": true,
       "methode": "360-JEPA-P",
       "cle": "360jepa_p",
-      "appareil": "cpu",
-      "s_par_image": 9.053209271666674,
-      "wh_par_1000": null,
+      "appareil": "AMD Ryzen 5 2600 Six-Core Processor",
+      "s_par_image": 14.509423018333353,
+      "wh_par_1000": 354.67478489259304,
       "wh_total_par_1000": null,
-      "eur_par_1000": null,
+      "eur_par_1000": 0.0709349569785186,
       "droite": {
-        "precision_points": 0.9647812166488794,
+        "precision_points": 0.9743863393810032,
         "nb_points": 937,
-        "erreur_energie_rel": 0.05737286858527402,
-        "iou_ciel": 0.9130544368196667
+        "erreur_energie_rel": 0.060580717086215104,
+        "iou_ciel": 0.9245419749695433
       },
       "incline": {
-        "precision_points": 0.9711846318036286,
+        "precision_points": 0.9754535752401281,
         "nb_points": 937,
-        "erreur_energie_rel": 0.054491224238543426,
-        "iou_ciel": 0.9146354964738743
+        "erreur_energie_rel": 0.04673157843009798,
+        "iou_ciel": 0.9247916562408486
       }
     },
     {
-      "energie_estimee": false,
+      "energie_estimee": true,
       "methode": "360-JEPA-C",
       "cle": "360jepa_c",
-      "appareil": "cpu",
-      "s_par_image": 8.96306569833335,
-      "wh_par_1000": null,
+      "appareil": "AMD Ryzen 5 2600 Six-Core Processor",
+      "s_par_image": 10.455702541666627,
+      "wh_par_1000": 255.58383990740643,
       "wh_total_par_1000": null,
-      "eur_par_1000": null,
+      "eur_par_1000": 0.051116767981481286,
       "droite": {
-        "precision_points": 0.9765208110992529,
-        "nb_points": 937,
-        "erreur_energie_rel": 0.05297754665660246,
-        "iou_ciel": 0.9216990309717763
-      },
-      "incline": {
         "precision_points": 0.9743863393810032,
         "nb_points": 937,
-        "erreur_energie_rel": 0.051091365627290775,
-        "iou_ciel": 0.920438050673962
+        "erreur_energie_rel": 0.06829841453043699,
+        "iou_ciel": 0.9179449325605055
+      },
+      "incline": {
+        "precision_points": 0.967982924226254,
+        "nb_points": 937,
+        "erreur_energie_rel": 0.07027905746554247,
+        "iou_ciel": 0.9191695031486621
       }
     },
     {

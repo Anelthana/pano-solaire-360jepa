@@ -12,6 +12,7 @@ Exemple :
 """
 import argparse
 import json
+import sys
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -63,6 +64,8 @@ def pvgis(lat, lon, kwc, inclinaison, orientation, perte, horizon):
         p["userhorizon"] = ",".join(f"{x:.1f}" for x in horizon)
     url = API + "?" + urllib.parse.urlencode(p)
     with urllib.request.urlopen(url, timeout=120) as r:
+        if "json" not in r.headers.get("Content-Type", ""):
+            sys.exit(f"PVGIS est indisponible pour le moment (réponse : {r.url}). Réessaie plus tard.")
         d = json.load(r)
     f = d["outputs"]["totals"]["fixed"]
     return {"kwh_an": f["E_y"], "kwh_mois": [m["E_m"] for m in d["outputs"]["monthly"]["fixed"]],

@@ -9,11 +9,12 @@ NOMS = {"360jepa_p": "360-JEPA-P", "360jepa_c": "360-JEPA-C", "dinov3": "DINOv3 
         "claude": "Claude (via Claude Code)"}
 
 
-# Puissance de carte totale (W) annoncée par les fabricants : majorant de la consommation réelle.
-PUISSANCES = {"9070 xt": 304, "9070": 220, "9060 xt": 160, "7900 xtx": 355, "7900 xt": 315}
+# Puissance maximale (W) de la carte graphique ou du processeur, d'après les fabricants :
+# sert d'estimation haute quand l'énergie n'a pas pu être mesurée (le reste du PC n'est pas compté).
+PUISSANCES = {"ryzen 5 2600": 88, "9070 xt": 304, "9070": 220, "9060 xt": 160, "7900 xtx": 355, "7900 xt": 315}
 
 
-def puissance_carte(nom):
+def puissance_max(nom):
     nom = nom.lower()
     for cle in sorted(PUISSANCES, key=len, reverse=True):
         if cle in nom:
@@ -42,7 +43,7 @@ def main():
     ap.add_argument("--prix-kwh", type=float, default=0.20, help="prix de l'électricité en €/kWh (à ajuster)")
     ap.add_argument("--eur-par-usd", type=float, default=0.86, help="taux de change (à ajuster)")
     ap.add_argument("--puissance-w", type=float, default=None,
-                    help="puissance à pleine charge de la carte (W), si l'énergie n'a pas pu être mesurée")
+                    help="puissance à pleine charge de la carte ou du processeur (W), si l'énergie n'a pas pu être mesurée")
     a = ap.parse_args()
 
     # Comparaison sur les mêmes images : si Claude n'a traité qu'une partie du jeu de test,
@@ -62,10 +63,10 @@ def main():
         wh = v["wh_net"] if v["wh_net"] is not None else v["wh_total"]
         estime = False
         if wh is None:
-            p_w = a.puissance_w or puissance_carte(v.get("gpu") or "")
+            p_w = a.puissance_w or puissance_max(v.get("gpu") or v.get("processeur") or "")
             if p_w:
                 wh, estime = v["duree_s"] * p_w / 3600, True
-        ligne = {"energie_estimee": estime,"methode": NOMS[nom], "cle": nom, "appareil": v["gpu"] or v["appareil"],
+        ligne = {"energie_estimee": estime, "methode": NOMS[nom], "cle": nom, "appareil": v["gpu"] or v.get("processeur") or v["appareil"],
                  "s_par_image": v["duree_s"] / v["nb_images"],
                  "wh_par_1000": 1000 * wh / v["nb_images"] if wh is not None else None,
                  "wh_total_par_1000": 1000 * v["wh_total"] / v["nb_images"] if v["wh_total"] else None}
@@ -122,7 +123,9 @@ def main():
                     ax.scatter(l["eur_par_1000"], 100 * y, marker=mk, s=60,
                                color="#c2410c" if l["cle"] == "claude" else "#1d4ed8")
             ax.annotate(l["methode"], (l["eur_par_1000"], 100 * l["incline"]["precision_points"]),
-                        textcoords="offset points", xytext=(6, -12), fontsize=8)
+                        textcoords="offset points", fontsize=8,
+                        xytext=(-8, -3) if l["cle"] == "claude" else (6, -12),
+                        ha="right" if l["cle"] == "claude" else "left")
         ax.set_xscale("log")
         ax.set_xlabel("Coût pour 1000 panoramas (€, échelle log)")
         ax.set_ylabel("Points soleil corrects (%)")
