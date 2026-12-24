@@ -1,11 +1,10 @@
-# Installe d'abord PyTorch avec CUDA (voir README.md), puis : pip install -r requirements.txt
-transformers>=4.56
-huggingface_hub
-numpy
-opencv-python
-pillow
-requests
-nvidia-ml-py
-matplotlib
-# Carte graphique AMD ou Intel sous Windows (facultatif) :
-#   pip install onnxruntime-directml onnx onnxscript
+# Installe d'abord PyTorch (voir README.md), puis : pip install -r requirements.txt
+# Versions testées ensemble, avec Python 3.12 et torch 2.16.0.
+transformers==5.27.1
+huggingface_hub==2.8.0
+numpy==2.5.5
+opencv-python==5.1.0.95
+pillow==13.0.0
+requests==2.34.2
+nvidia-ml-py==13.620.70
+matplotlib==3.11.2

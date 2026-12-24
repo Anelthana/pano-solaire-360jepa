@@ -1,0 +1,4 @@
+# Carte graphique AMD ou Intel sous Windows : pip install -r requirements-directml.txt
+onnxruntime-directml==1.24.4
+onnx==1.24.0
+onnxscript==0.7.2

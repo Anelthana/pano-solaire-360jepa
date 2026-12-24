@@ -14,15 +14,19 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from commun import RESULTATS, SONDES, dir_vers_uv, echantillon, ecrire_json, predire_ciel
+from commun import (RESULTATS, SONDES, dir_vers_uv, echantillon, ecrire_json, lire_json, matrice_inclinaison,
+                    predire_ciel)
 
 MOIS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"]
 JOURS_PAR_MOIS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 PAS_H = 1 / 6  # une position du soleil toutes les 10 minutes
+PLANCHER_INDECISION = 1.0  # points de % : évite une marge nulle quand le masque est très net
+NB_TIRAGES = 300
 
 
-def soleil_annee(lat):
-    """Positions du soleil au-dessus de l'horizon sur toute l'année (heure solaire vraie)."""
+def soleil_annee(lat, inclinaison=30, orientation=0):
+    """Positions du soleil au-dessus de l'horizon sur toute l'année (heure solaire vraie), et énergie directe
+    reçue par le panneau à chaque pas (kWh/m², ciel clair). Orientation : 0 = sud, 90 = ouest, -90 = est."""
     jour, heure = np.meshgrid(np.arange(1, 366), np.arange(PAS_H / 2, 24, PAS_H), indexing="ij")
     phi = np.radians(lat)
     dec = np.radians(23.44) * np.sin(np.radians(360 / 365 * (284 + jour)))
@@ -35,35 +39,62 @@ def soleil_annee(lat):
     # Éclairement direct par ciel clair : même modèle que commun.eclairement_direct
     z = 90 - np.degrees(np.arcsin(np.clip(haut[leve], 0, 1)))
     masse_air = 1 / (np.cos(np.radians(z)) + 0.50572 * (96.07995 - z) ** -1.6364)
-    return {"jour": jour[leve], "heure": heure[leve], "mois": mois[leve],
-            "dir": np.stack([est[leve], nord[leve], haut[leve]], axis=-1),
-            "dni": 1353 * 0.7 ** (masse_air ** 0.678)}
+    directions = np.stack([est[leve], nord[leve], haut[leve]], axis=-1)
+    dni = 1353 * 0.7 ** (masse_air ** 0.678)
+    i, az = np.radians(inclinaison), np.radians(orientation + 180)
+    normale = np.array([np.sin(i) * np.sin(az), np.sin(i) * np.cos(az), np.cos(i)])
+    return {"jour": jour[leve], "heure": heure[leve], "mois": mois[leve], "dir": directions, "dni": dni,
+            "energie": dni * np.clip(directions @ normale, 0, None) * PAS_H / 1000}
 
 
-def vers_image(d_enu, azimut_centre):
-    """Directions (est, nord, haut) -> coordonnées (u, v) dans le panorama."""
+def vers_image(d_enu, azimut_centre, R=None):
+    """Directions (est, nord, haut) -> coordonnées (u, v) dans le panorama.
+
+    R : rotation monde -> appareil (voir commun.matrice_inclinaison) si la photo n'est pas droite."""
     a = np.radians(azimut_centre)
     est, nord, haut = d_enu[..., 0], d_enu[..., 1], d_enu[..., 2]
     avant = est * np.sin(a) + nord * np.cos(a)
     droite = est * np.cos(a) - nord * np.sin(a)
-    return dir_vers_uv(np.stack([droite, haut, avant], axis=-1))
+    d = np.stack([droite, haut, avant], axis=-1)
+    return dir_vers_uv(d if R is None else d @ R.T)
 
 
-def bilan_annuel(ciel, azimut_centre, lat, inclinaison, orientation):
+def perte_et_indecision(ciel, soleil, azimut_centre, R=None):
+    """Perte annuelle d'énergie directe et indécision du masque sur la course du soleil (points de %).
+
+    L'indécision vaut 0 si chaque position est nettement ciel ou obstacle, 100 si tout est à 50/50."""
+    p = echantillon(ciel, *vers_image(soleil["dir"], azimut_centre, R))
+    e = soleil["energie"] / soleil["energie"].sum()
+    return 100 * float(e @ (p <= 0.5)), 100 * float(e @ (4 * p * (1 - p)))
+
+
+def intervalle(ciel, soleil, azimut_centre, facteur, erreur_azimut, erreur_niveau, graine=0):
+    """Intervalle à 90 % sur la perte annuelle, par tirages : erreur du modèle, de boussole et de niveau.
+
+    erreur_azimut et erreur_niveau sont des erreurs maximales plausibles (degrés), tirées uniformément."""
+    rng = np.random.default_rng(graine)
+    tirages = []
+    for _ in range(NB_TIRAGES):
+        az = azimut_centre + rng.uniform(-1, 1) * erreur_azimut
+        R = matrice_inclinaison(*(rng.uniform(-1, 1, 2) * erreur_niveau))
+        perte, indecision = perte_et_indecision(ciel, soleil, az, R)
+        # facteur * (indécision + plancher) contient 90 % des écarts, soit 1,645 écart-type d'une loi normale
+        ecart_type = facteur * (indecision + PLANCHER_INDECISION) / 1.645
+        tirages.append(perte + rng.normal() * ecart_type)
+    bas, haut = np.quantile(tirages, (0.05, 0.95))
+    return max(0.0, float(bas)), min(100.0, float(haut))
+
+
+def bilan_annuel(ciel, azimut_centre, s):
     """Heures de soleil et énergie directe reçue par le panneau, mois par mois, avec et sans obstacles."""
-    s = soleil_annee(lat)
     u, v = vers_image(s["dir"], azimut_centre)
     visible = echantillon(ciel, u, v) > 0.5
-    # Normale du panneau ; orientation à la convention PVGIS : 0 = sud, 90 = ouest, -90 = est
-    i, az = np.radians(inclinaison), np.radians(orientation + 180)
-    normale = np.array([np.sin(i) * np.sin(az), np.sin(i) * np.cos(az), np.cos(i)])
-    energie = s["dni"] * np.clip(s["dir"] @ normale, 0, None) * PAS_H / 1000
 
     def par_mois(x):
         return np.bincount(s["mois"], weights=x, minlength=12)
 
     return {"heures_possibles": par_mois(np.full(len(visible), PAS_H)), "heures": par_mois(visible * PAS_H),
-            "energie_possible": par_mois(energie), "energie": par_mois(energie * visible)}, s, u, v, visible
+            "energie_possible": par_mois(s["energie"]), "energie": par_mois(s["energie"] * visible)}, u, v, visible
 
 
 def figure(img, ciel, bilan, s, u, v, visible, titre, chemin):
@@ -108,11 +139,19 @@ def main():
     ap.add_argument("--orientation", type=float, default=0, help="0 = sud, 90 = ouest, -90 = est")
     ap.add_argument("--kwc", type=float, default=1.0, help="puissance crête installée")
     ap.add_argument("--perte", type=float, default=14, help="pertes du système (%%)")
+    ap.add_argument("--erreur-azimut", type=float, default=5,
+                    help="erreur maximale plausible sur --azimut-centre (degrés), pour la marge d'erreur")
+    ap.add_argument("--erreur-niveau", type=float, default=2,
+                    help="défaut de niveau maximal plausible de l'appareil (degrés), pour la marge d'erreur")
     ap.add_argument("--modele", default="360jepa_p", choices=("360jepa_p", "360jepa_c"))
     ap.add_argument("--appareil", default="auto", choices=("auto", "cuda", "directml", "cpu"))
     ap.add_argument("--sans-pvgis", action="store_true", help="ne pas interroger PVGIS (aucun accès réseau)")
     ap.add_argument("--sortie", default=str(RESULTATS / "ombrage"))
     a = ap.parse_args()
+
+    marge = lire_json(SONDES / f"marge_{a.modele}.json")
+    if marge is None:
+        sys.exit(f"Marge d'erreur non calibrée : lance d'abord python calibrer_marge.py --modele {a.modele}")
 
     # imdecode plutôt que imread : accepte les chemins accentués sous Windows
     try:
@@ -133,8 +172,10 @@ def main():
     ciel = predire_ciel(moteur, sonde["w"], sonde["b"], img)
     print(f"Ciel détecté en {time.perf_counter() - t0:.1f} s ({moteur.materiel or 'processeur'})")
 
-    bilan, s, u, v, visible = bilan_annuel(ciel, a.azimut_centre, a.lat, a.inclinaison, a.orientation)
+    s = soleil_annee(a.lat, a.inclinaison, a.orientation)
+    bilan, u, v, visible = bilan_annuel(ciel, a.azimut_centre, s)
     perte = 100 * (1 - bilan["energie"].sum() / bilan["energie_possible"].sum())
+    bas, haut = intervalle(ciel, s, a.azimut_centre, marge["facteur"], a.erreur_azimut, a.erreur_niveau)
     heures, possibles = bilan["heures"].sum(), bilan["heures_possibles"].sum()
 
     from etape6_horizon_pvgis import PvgisIndisponible, profil_horizon, pvgis
@@ -150,13 +191,15 @@ def main():
     sortie = Path(a.sortie)
     sortie.mkdir(parents=True, exist_ok=True)
     nom = Path(a.photo).stem
-    titre = f"Les obstacles cachent {perte:.0f} % de l'énergie solaire directe sur l'année"
+    titre = (f"Les obstacles cachent {perte:.0f} % de l'énergie solaire directe sur l'année "
+             f"(entre {bas:.0f} et {haut:.0f} %)")
     cv2.imencode(".png", (ciel * 255).round().astype(np.uint8))[1].tofile(str(sortie / f"{nom}_ciel.png"))
     figure(img, ciel, bilan, s, u, v, visible, titre, sortie / f"{nom}_ombrage.png")
     ecrire_json(sortie / f"{nom}_bilan.json", {
         "photo": Path(a.photo).name, "azimut_centre": a.azimut_centre, "lat": a.lat, "lon": a.lon,
         "inclinaison": a.inclinaison, "orientation": a.orientation, "kwc": a.kwc, "modele": a.modele,
-        "perte_energie_directe_pct": perte, "heures_soleil_an": heures, "heures_soleil_possibles_an": possibles,
+        "perte_energie_directe_pct": perte, "intervalle_90_pct": [bas, haut],
+        "erreur_azimut_deg": a.erreur_azimut, "erreur_niveau_deg": a.erreur_niveau, "heures_soleil_an": heures, "heures_soleil_possibles_an": possibles,
         "par_mois": {k: x.round(2).tolist() for k, x in bilan.items()},
         "horizon_deg_depuis_nord": horizon, "production_pvgis_kwh_an": production})
 

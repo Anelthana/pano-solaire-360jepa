@@ -1,0 +1,11 @@
+{
+  "modele": "360jepa_p",
+  "couverture_visee": 0.9,
+  "facteur": 0.17173171474768892,
+  "couverture_test": 0.9041666666666667,
+  "marge_mediane_test_points": 2.901612407787568,
+  "ecart_moyen_test_points": 1.898541003560245,
+  "biais_test_points": 0.39532356799439416,
+  "nb_panoramas_calibration": 60,
+  "nb_panoramas_test": 30
+}

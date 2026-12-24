@@ -112,7 +112,7 @@ def installer():
         sys.exit(1)
     if not nvidia and not amd_ok:
         # Autre carte graphique : 360-JEPA passe par DirectML. Un échec ici n'est pas bloquant (processeur).
-        lancer(pip + ["onnxruntime-directml", "onnx", "onnxscript"])
+        lancer(pip + ["-r", "requirements-directml.txt"])
     version, gpu_ok = verifier_torch()
     etat["gpu_ok"] = gpu_ok
     noter("installation", "ok", torch=version, gpu=gpu_ok)

@@ -1,5 +1,7 @@
 # Ombrage solaire à partir d'une photo 360°
 
+[![tests](https://github.com/Anelthana/pano-solaire-360jepa/actions/workflows/tests.yml/badge.svg)](https://github.com/Anelthana/pano-solaire-360jepa/actions/workflows/tests.yml)
+
 **Une seule photo panoramique suffit-elle pour savoir quand un panneau solaire sera à l'ombre ?**
 
 Ce projet détecte le ciel et les obstacles (bâtiments, arbres, relief) dans une photo 360°, y projette la
@@ -63,6 +65,20 @@ la lumière diffuse comptent aussi. Exemple avec la même cour, calculé avec un
 
 ![Profil d'horizon envoyé à PVGIS et production mensuelle](resultats/horizon/cambridge__droite_production.png)
 
+### Marge d'erreur
+
+La perte annuelle est donnée avec un intervalle à 90 %, qui réunit trois sources d'erreur :
+
+- **le modèle** : écart avec la référence, calibré sur 60 panoramas analysés par une sonde qui ne les a jamais
+  vus. Plus le masque hésite sur la course du soleil, plus la marge est large ;
+- **la boussole** : `--erreur-azimut`, 5° par défaut ;
+- **le niveau de l'appareil** : `--erreur-niveau`, 2° par défaut.
+
+Contrôle sur les 30 panoramas de test, pour l'erreur du modèle seule : la référence tombe dans l'intervalle dans
+90 % des cas, et l'écart moyen sur la perte annuelle est de 1,9 point (360-JEPA-P, panneau plein sud incliné à
+30°, latitude de Paris). Avec 360-JEPA-C, l'intervalle est un peu trop étroit : 85 % des cas. Cette marge vaut par rapport à la référence, pas à une mesure sur le terrain. Après un
+nouvel entraînement de la sonde (étape 3), relancer `python calibrer_marge.py`.
+
 ## Installation et lancement (Windows)
 
 Le plus simple : `lancer_auto.bat` crée l'environnement, choisit la version de PyTorch adaptée à la machine
@@ -80,7 +96,7 @@ pip install -r requirements.txt
 ```
 
 Avec une carte AMD ou Intel, installer PyTorch pour processeur (`pip install torch`), puis
-`pip install onnxruntime-directml onnx onnxscript` : le modèle est converti au premier lancement et tourne sur
+`pip install -r requirements-directml.txt` : le modèle est converti au premier lancement et tourne sur
 la carte graphique via DirectML. Le choix du matériel est automatique (`--appareil` pour le forcer).
 
 | Étape | Script | Rôle |
@@ -91,6 +107,7 @@ la carte graphique via DirectML. Le choix du matériel est automatique (`--appar
 | 4 | `etape4_claude.py` | évalue Claude via Claude Code |
 | 5 | `etape5_rapport.py` | produit le tableau et le graphique dans `resultats/` |
 | - | `ombrage.py` | analyse une photo de bout en bout |
+| - | `calibrer_marge.py` | calibre la marge d'erreur de `ombrage.py` |
 | 6 | `etape6_horizon_pvgis.py` | estime la production annuelle (facultatif) |
 
 Exemple pour l'étape 6 :
@@ -107,6 +124,17 @@ python etape6_horizon_pvgis.py --masque resultats/predictions/360jepa_c/cambridg
 - DINOv3 est en accès restreint : demander l'accès sur
   [Hugging Face](https://huggingface.co/facebook/dinov3-vitl16-pretrain-lvd1689m), puis `hf auth login`.
   Sans accès, il est simplement ignoré.
+
+## Tests
+
+```powershell
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+Les tests couvrent la géométrie, la course du soleil, la conversion du modèle, les pannes de PVGIS et la commande
+complète. Ils n'ont besoin ni des poids, ni du réseau, ni d'une carte graphique, et tournent à chaque envoi sur
+GitHub. Les versions des dépendances sont figées.
 
 ## Ce qui a fait progresser le projet
 

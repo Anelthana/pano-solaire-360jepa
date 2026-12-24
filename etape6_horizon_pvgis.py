@@ -13,6 +13,8 @@ Exemple :
 import argparse
 import json
 import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -56,6 +58,25 @@ class PvgisIndisponible(RuntimeError):
     pass
 
 
+def interroger(url, essais=3, pause_s=2):
+    """Réponse JSON de PVGIS, avec de nouveaux essais en cas de coupure passagère."""
+    for essai in range(essais):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as r:
+                if "json" not in r.headers.get("Content-Type", ""):  # redirection vers la page de maintenance
+                    raise PvgisIndisponible(f"PVGIS est indisponible pour le moment (réponse : {r.url})")
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code < 500 and e.code != 429:  # demande refusée : inutile d'insister
+                raise PvgisIndisponible(f"PVGIS a refusé la demande : {e.read().decode(errors='replace')[:300]}") from e
+            erreur = e
+        except OSError as e:
+            erreur = e
+        if essai < essais - 1:
+            time.sleep(pause_s * 2 ** essai)
+    raise PvgisIndisponible(f"PVGIS ne répond pas après {essais} essais : {erreur}")
+
+
 def pvgis(lat, lon, kwc, inclinaison, orientation, perte, horizon):
     p = {"lat": lat, "lon": lon, "peakpower": kwc, "loss": perte, "angle": inclinaison,
          "aspect": orientation, "outputformat": "json"}
@@ -67,10 +88,7 @@ def pvgis(lat, lon, kwc, inclinaison, orientation, perte, horizon):
         p["usehorizon"] = 1
         p["userhorizon"] = ",".join(f"{x:.1f}" for x in horizon)
     url = API + "?" + urllib.parse.urlencode(p)
-    with urllib.request.urlopen(url, timeout=120) as r:
-        if "json" not in r.headers.get("Content-Type", ""):
-            raise PvgisIndisponible(f"PVGIS est indisponible pour le moment (réponse : {r.url})")
-        d = json.load(r)
+    d = interroger(url)
     f = d["outputs"]["totals"]["fixed"]
     return {"kwh_an": f["E_y"], "kwh_mois": [m["E_m"] for m in d["outputs"]["monthly"]["fixed"]],
             "pertes_angle_spectre_temp_pct": f.get("l_aoi"), "url": url}
