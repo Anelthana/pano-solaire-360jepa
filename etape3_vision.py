@@ -1,6 +1,6 @@
 """Étape 3 : 360-JEPA (et DINOv3 en comparaison) + une sonde linéaire « ciel / obstacle ».
 
-- La sonde (1 couche linéaire, 1025 paramètres) est entraînée sur les panoramas droits uniquement.
+- La sonde (régression logistique, 1025 paramètres) est entraînée sur les panoramas droits uniquement.
 - L'évaluation porte sur les panoramas de test, droits puis inclinés.
 - On mesure : précision des points soleil, IoU du ciel, erreur sur l'énergie solaire directe,
   temps et énergie GPU consommés pour l'inférence de test.
@@ -13,9 +13,9 @@ import cv2
 import numpy as np
 import torch
 
-from commun import (DONNEES, MASQUES, PANOS, RESULTATS, VERSIONS, CompteurEnergie, charger_encodeur,
+from commun import (COUCHES, DONNEES, MASQUES, PANOS, RESULTATS, VERSIONS, CompteurEnergie, charger_encodeur,
                     charger_test, echantillon, ecrire_json, energie_directe, features_patchs,
-                    heures_soleil, lire_json, nb_threads, points_soleil, poids_sphere, preparer)
+                    heures_soleil, lire_json, nb_threads, nom_processeur, points_soleil, poids_sphere, preparer)
 
 
 class Mesure:
@@ -68,6 +68,31 @@ class Mesure:
                 self.wh = float(getattr(np, "trapezoid", getattr(np, "trapz", None))(s[:, 1], s[:, 0]) / 3600) if len(s) > 1 else None
 
 
+def entrainer_sonde(X, Y, l2):
+    """Régression logistique pénalisée (L-BFGS) : optimum unique, donc résultat reproductible.
+
+    Renvoie (w, b) applicables directement aux features brutes : ciel si f @ w + b > 0.
+    """
+    moy, ec = X.mean(0), X.std(0) + 1e-6
+    Xn = (X - moy) / ec
+    p = torch.zeros(X.shape[1] + 1, requires_grad=True)
+    opt = torch.optim.LBFGS([p], max_iter=100, line_search_fn="strong_wolfe")
+
+    def perte():
+        opt.zero_grad()
+        v = torch.nn.functional.binary_cross_entropy_with_logits(Xn @ p[:-1] + p[-1], Y)
+        v = v + l2 * (p[:-1] ** 2).sum()
+        v.backward()
+        return v
+
+    opt.step(perte)
+    p = p.detach()
+    acc = ((Xn @ p[:-1] + p[-1] > 0) == (Y > 0.5)).float().mean().item()
+    print(f"  sonde : précision entraînement {100 * acc:.1f} %")
+    w = p[:-1] / ec
+    return w, p[-1] - moy @ w
+
+
 def cibles_patchs(masque, h, w):
     return cv2.resize(masque, (w, h), interpolation=cv2.INTER_AREA)
 
@@ -82,7 +107,8 @@ def main():
     ap.add_argument("--modeles", default="360jepa_p,360jepa_c,dinov3",
                     help="liste parmi 360jepa_p, 360jepa_c, dinov3 (DINOv3 demande un accès Hugging Face)")
     ap.add_argument("--hauteur", type=int, default=512, help="hauteur d'entrée (largeur = 2x)")
-    ap.add_argument("--pas", type=int, default=1500, help="pas d'optimisation de la sonde")
+    ap.add_argument("--couches", type=int, default=COUCHES, help="blocs du ViT utilisés, de 1 à 24")
+    ap.add_argument("--l2", type=float, default=1e-3, help="régularisation de la sonde")
     a = ap.parse_args()
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -100,7 +126,7 @@ def main():
     for nom in a.modeles.split(","):
         nom = nom.strip()
         try:
-            enc = charger_encodeur(nom, device).to(dtype)
+            enc = charger_encodeur(nom, device, a.couches).to(dtype)
         except Exception as e:
             print(f"\n[{nom}] ignoré : {e}")
             if nom == "dinov3":
@@ -111,7 +137,7 @@ def main():
 
         # 1) Features des panoramas d'entraînement (droits) et cibles par patch
         X, Y = [], []
-        with torch.no_grad():
+        with torch.inference_mode():
             for aid in jeu["train"]:
                 img = cv2.cvtColor(cv2.imread(str(PANOS / f"{aid}.jpg")), cv2.COLOR_BGR2RGB)
                 f = features_patchs(enc, preparer(img, a.hauteur).to(device, dtype))
@@ -119,43 +145,28 @@ def main():
                 m = cv2.imread(str(MASQUES / f"{aid}.png"), cv2.IMREAD_GRAYSCALE).astype(np.float32) / 255
                 Y.append(torch.from_numpy(cibles_patchs(m, hp, wp).reshape(-1)))
         X, Y = torch.cat(X), torch.cat(Y)
-        moy, ec = X.mean(0), X.std(0) + 1e-6
 
         # 2) Sonde linéaire
-        sonde = torch.nn.Linear(X.shape[1], 1)
-        opt = torch.optim.AdamW(sonde.parameters(), lr=1e-3, weight_decay=1e-4)
-        Xn = (X - moy) / ec
-        n = len(Xn)
-        taille_lot = min(8192, n)
-        for pas in range(a.pas):
-            b = torch.randint(0, n, (taille_lot,))
-            perte = torch.nn.functional.binary_cross_entropy_with_logits(sonde(Xn[b])[:, 0], Y[b])
-            opt.zero_grad()
-            perte.backward()
-            opt.step()
-            if pas % 500 == 0 or pas == a.pas - 1:
-                with torch.no_grad():
-                    acc = ((sonde(Xn)[:, 0] > 0) == (Y > 0.5)).float().mean().item()
-                print(f"  pas {pas + 1} : perte {perte.item():.4f}, précision entraînement {100 * acc:.1f} %")
-        sonde = sonde.to(device)
-        moy_d, ec_d = moy.to(device), ec.to(device)
+        w, b = entrainer_sonde(X, Y, a.l2)
+        del X, Y
+        w, b = w.to(device), b.to(device)
 
         # 3) Évaluation : inférence chronométrée puis calcul des scores
         mesure = Mesure(compteur, device)
         repos_w = mesure.puissance_repos()
-        entrees = {(aid, v): charger_test(aid, v) for aid in jeu["test"] for v in VERSIONS}
-        with torch.no_grad():  # échauffement
-            features_patchs(enc, preparer(cv2.cvtColor(entrees[next(iter(entrees))][0], cv2.COLOR_BGR2RGB),
+        # Seules les images (uint8) sont gardées en mémoire ; les masques sont relus au moment du score
+        entrees = {(aid, v): charger_test(aid, v)[0] for aid in jeu["test"] for v in VERSIONS}
+        with torch.inference_mode():  # échauffement
+            features_patchs(enc, preparer(cv2.cvtColor(entrees[next(iter(entrees))], cv2.COLOR_BGR2RGB),
                                           a.hauteur).to(device, dtype))
         preds = {}
-        with mesure, torch.no_grad():
-            for cle, (img, _) in entrees.items():
+        with mesure, torch.inference_mode():
+            for cle, img in entrees.items():
                 f = features_patchs(enc, preparer(cv2.cvtColor(img, cv2.COLOR_BGR2RGB), a.hauteur).to(device, dtype))
-                f = (f.float()[0].permute(1, 2, 0) - moy_d) / ec_d
-                logits = sonde(f).permute(2, 0, 1)[None]
+                logits = (f.float()[0].permute(1, 2, 0) @ w + b)[None, None]
                 logits = torch.nn.functional.interpolate(logits, size=img.shape[:2], mode="bilinear",
                                                          align_corners=False)
-                preds[cle] = torch.sigmoid(logits)[0, 0].cpu().numpy()
+                preds[cle] = torch.sigmoid(logits)[0, 0].half().cpu().numpy()
         nb_img = len(entrees)
         wh_net = None
         if mesure.wh is not None and repos_w is not None:
@@ -165,12 +176,12 @@ def main():
 
         par_image = []
         poids_cache = {}
-        for (aid, version), (img, ref) in entrees.items():
-            pred = preds[(aid, version)]
-            h, w = ref.shape
-            if (h, w) not in poids_cache:
-                poids_cache[(h, w)] = poids_sphere(h, w)
-            inter, union = inter_union(pred, ref, poids_cache[(h, w)])
+        for aid, version in entrees:
+            pred = preds.pop((aid, version)).astype(np.float32)
+            ref = charger_test(aid, version)[1]
+            if ref.shape not in poids_cache:
+                poids_cache[ref.shape] = poids_sphere(*ref.shape)
+            inter, union = inter_union(pred, ref, poids_cache[ref.shape])
             res = {"id": aid, "version": version, "inter_ciel": inter, "union_ciel": union}
             for pas, nom_pas in ((1.0, "horaire"), (1 / 6, "fin")):
                 pts = points_soleil(tests[aid], version, ref, pas)
@@ -197,6 +208,7 @@ def main():
 
         ecrire_json(RESULTATS / f"vision_{nom}.json", {
             "modele": nom, "appareil": device, "gpu": compteur.nom_gpu, "hauteur_entree": a.hauteur,
+            "couches": a.couches, "processeur": nom_processeur(),
             "nb_images": nb_img, "duree_s": mesure.duree, "wh_total": mesure.wh, "wh_net": wh_net,
             "puissance_repos_w": repos_w, "par_image": par_image})
         for version in VERSIONS:

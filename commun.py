@@ -2,6 +2,7 @@
 import json
 import math
 import os
+import re
 from pathlib import Path
 
 import cv2
@@ -197,46 +198,73 @@ CHECKPOINTS = {
     "360jepa_c": "360-jepa-c-dinov3-l.pth",
 }
 DINOV3_HF = "facebook/dinov3-vitl16-pretrain-lvd1689m"
+# Blocs du ViT utilisés par défaut (réseau complet). 14 est un bon mode rapide sur photo droite,
+# mais il perd en précision sur photo inclinée : voir « Vitesse » dans README.md.
+COUCHES = 24
 MOYENNE = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 ECART = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 
 
-def config_vitl():
+def config_vitl(couches=24):
     from transformers import DINOv3ViTConfig
-    return DINOv3ViTConfig(hidden_size=1024, num_hidden_layers=24, num_attention_heads=16,
+    return DINOv3ViTConfig(hidden_size=1024, num_hidden_layers=couches, num_attention_heads=16,
                            intermediate_size=4096, num_register_tokens=4, patch_size=16)
 
 
 def telecharger_checkpoint(nom):
+    local = POIDS / CHECKPOINTS[nom]
+    if local.exists():  # pas d'appel réseau si les poids sont déjà là
+        return str(local)
     from huggingface_hub import hf_hub_download
     return hf_hub_download("Sofilyzia/360-JEPA", CHECKPOINTS[nom], local_dir=str(POIDS))
 
 
-def charger_encodeur(nom, device):
-    """Renvoie un DINOv3ViTModel (ViT-L/16) : 360-JEPA (poids publiés) ou DINOv3 d'origine."""
+def _adapter_cles(sd, cibles):
+    """Fait correspondre les noms des poids publiés à ceux de la version installée de transformers."""
+    sd2 = {}
+    for k, v in sd.items():
+        k2 = k[5:] if k.startswith("body.") else k
+        if k2 not in cibles and ("model." + k2) in cibles:
+            k2 = "model." + k2
+        if k2 not in cibles and k2.startswith("model.") and k2[6:] in cibles:
+            k2 = k2[6:]
+        sd2[k2] = v
+    return sd2
+
+
+def charger_encodeur(nom, device, couches=24):
+    """Renvoie un DINOv3ViTModel (ViT-L/16) : 360-JEPA (poids publiés) ou DINOv3 d'origine.
+
+    couches : nombre de blocs gardés (24 = réseau complet). Les blocs supprimés ne sont ni chargés
+    ni calculés. Les poids 360-JEPA sont lus par projection mémoire, sans copie ni initialisation.
+    """
     import torch
     from transformers import DINOv3ViTModel
     if nom == "dinov3":
         m = DINOv3ViTModel.from_pretrained(DINOV3_HF)
-    else:
-        m = DINOv3ViTModel(config_vitl())
-        sd = torch.load(telecharger_checkpoint(nom), map_location="cpu")
-        if "state_dict" in sd:
-            sd = sd["state_dict"]
-        cibles = set(m.state_dict().keys())
-        sd2 = {}
-        for k, v in sd.items():
-            k2 = k[5:] if k.startswith("body.") else k
-            if k2 not in cibles and ("model." + k2) in cibles:
-                k2 = "model." + k2
-            if k2 not in cibles and k2.startswith("model.") and k2[6:] in cibles:
-                k2 = k2[6:]
-            sd2[k2] = v
-        r = m.load_state_dict(sd2, strict=False)
-        if r.missing_keys or r.unexpected_keys:
-            raise RuntimeError(f"Poids incompatibles : manquants={r.missing_keys[:5]} "
-                               f"inattendus={r.unexpected_keys[:5]}")
+        blocs = m.model.layer if hasattr(m, "model") else m.layer
+        del blocs[couches:]
+        return m.eval().to(device)
+
+    cfg = config_vitl(couches)
+    with torch.device("meta"):
+        m = DINOv3ViTModel(cfg)
+    sd = torch.load(telecharger_checkpoint(nom), map_location="cpu", mmap=True, weights_only=True)
+    sd = _adapter_cles(sd.get("state_dict", sd), set(m.state_dict()))
+    r = m.load_state_dict(sd, strict=False, assign=True)
+    inattendus = [k for k in r.unexpected_keys if not _bloc_supprime(k, couches)]
+    if r.missing_keys or inattendus:
+        raise RuntimeError(f"Poids incompatibles : manquants={r.missing_keys[:5]} inattendus={inattendus[:5]}")
+    # Les tampons non enregistrés dans les poids (fréquences de position) sont recalculés
+    for nom_mod, mod in list(m.named_children()):
+        if any(t.is_meta for t in mod.buffers()):
+            setattr(m, nom_mod, type(mod)(cfg))
     return m.eval().to(device)
+
+
+def _bloc_supprime(cle, couches):
+    r = re.search(r"\blayer\.(\d+)\.", cle)
+    return bool(r) and int(r.group(1)) >= couches
 
 
 def preparer(img_rgb, hauteur):
@@ -285,4 +313,16 @@ class CompteurEnergie:
 
 
 def nb_threads():
-    return max(1, (os.cpu_count() or 2) - 1)
+    """Un thread par cœur physique : le calcul matriciel ne gagne rien à l'hyperthreading."""
+    import torch
+    return torch.get_num_threads()
+
+
+def nom_processeur():
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\CentralProcessor\0") as k:
+            return winreg.QueryValueEx(k, "ProcessorNameString")[0].strip()
+    except (ImportError, OSError):
+        import platform
+        return platform.processor()
