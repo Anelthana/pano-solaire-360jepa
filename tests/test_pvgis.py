@@ -1,7 +1,10 @@
+import http.client
 import io
 import json
+import sys
 import urllib.error
 
+import cv2
 import numpy as np
 import pytest
 
@@ -45,6 +48,16 @@ def test_coupure_passagere_puis_reponse(monkeypatch):
     assert e6.interroger("https://exemple") == {"ok": 1} and len(appels) == 2
 
 
+def test_reponse_incomplete_puis_reponse(monkeypatch):
+    """Connexion coupée au milieu de la réponse, ou texte tronqué : on redemande."""
+    class Coupee(Reponse):
+        def read(self, *args):
+            raise http.client.IncompleteRead(b'{"o')
+
+    appels = brancher(monkeypatch, Coupee(b""), Reponse(b'{"o'), Reponse(b'{"ok": 1}'))
+    assert e6.interroger("https://exemple") == {"ok": 1} and len(appels) == 3
+
+
 def test_maintenance(monkeypatch):
     brancher(monkeypatch, Reponse(b"<html>", "text/html"))
     with pytest.raises(e6.PvgisIndisponible, match="indisponible"):
@@ -73,3 +86,21 @@ def test_profil_horizon():
     h = e6.profil_horizon(masque, azimut_centre=180)
     assert h[12] == pytest.approx(30, abs=0.5)  # 12e direction de 7,5° : azimut 90°
     assert h[36] == 0 and h[24] == 0
+
+
+def test_etape_6_accepte_les_accents_et_refuse_un_mauvais_fichier(monkeypatch, tmp_path):
+    masque = np.zeros((90, 180), np.uint8)
+    masque[:45] = 255
+    chemin = tmp_path / "été.png"
+    cv2.imencode(".png", masque)[1].tofile(str(chemin))
+    monkeypatch.setattr(e6, "pvgis", lambda *a: {"kwh_an": 1000.0, "kwh_mois": [80.0] * 12})
+
+    def lancer(fichier):
+        monkeypatch.setattr(sys, "argv", ["etape6", "--masque", str(fichier), "--pano", str(fichier), "--azimut-centre",
+                                          "180", "--sortie", str(tmp_path / "s")])
+        e6.main()
+
+    lancer(chemin)
+    assert {p.name for p in (tmp_path / "s").iterdir()} == {"été_horizon_pvgis.csv", "été_bilan.json", "été_production.png"}
+    with pytest.raises(SystemExit, match="illisible"):
+        lancer(tmp_path / "absent.png")

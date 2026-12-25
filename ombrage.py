@@ -2,26 +2,44 @@
 
     python ombrage.py photo.jpg --azimut-centre 180 --lat 48.85 --lon 2.35
 
-La photo doit être un panorama équirectangulaire (deux fois plus large que haut), pris à l'endroit
-du futur panneau et tenu droit. Résultats dans resultats/ombrage/ : une figure, le masque de ciel,
-le profil d'horizon et un bilan JSON.
+La photo doit être un panorama équirectangulaire (deux fois plus large que haut), pris à l'endroit du futur
+panneau. Direction, inclinaison et position sont lues dans ses métadonnées si elles y sont, et une photo penchée est
+redressée. Résultats dans resultats/ombrage/ : une figure, le masque de ciel, le profil d'horizon et un bilan JSON.
 """
 import argparse
 import sys
 import time
 from pathlib import Path
+from statistics import NormalDist
 
 import cv2
 import numpy as np
 
-from commun import (RESULTATS, SONDES, dir_vers_uv, echantillon, ecrire_json, lire_json, matrice_inclinaison,
-                    predire_ciel)
+from commun import (RESULTATS, SONDES, dir_vers_uv, echantillon, ecrire_image, ecrire_json, empreinte_sonde, lire_image,
+                    lire_json, matrice_inclinaison, predire_ciel)
+from metadonnees import lire as lire_metadonnees
+from niveau import angle_entre, attenuer, charger_sonde, estimer_rotation, inclinaison, redresser, rotation_pose
 
 MOIS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"]
 JOURS_PAR_MOIS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 PAS_H = 1 / 6  # une position du soleil toutes les 10 minutes
 PLANCHER_INDECISION = 1.0  # points de % : évite une marge nulle quand le masque est très net
-NB_TIRAGES = 300
+# Erreurs essayées pour la marge : 128 points entre 0 et 1 dans 4 dimensions (réseau de Korobov). Chaque dimension reçoit
+# un point par 128e, donc les quantiles sont stables et toujours les mêmes, contrairement à des tirages au hasard.
+ESSAIS = (np.arange(128)[:, None] * (1, 21, 57, 45) + 0.5) / 128 % 1
+NORMALE = np.array([NormalDist().inv_cdf((k + 0.5) / 200) for k in range(200)])  # loi normale en 200 parts égales
+PARIS = (48.85, 2.35)
+SAUT_MAX = 2.5  # saut de couleur entre les bords gauche et droit, comparé à deux colonnes voisines : voir format_suspect
+COIN_NOIR = 10  # sur 255
+ERREUR_AZIMUT, ERREUR_BOUSSOLE_APPAREIL = 5, 10  # degrés
+# Verticale lue dans l'image, sur 120 photos de test : moins de 2° d'erreur une fois sur deux, moins de 5° neuf fois sur
+# dix, plus de 10° sur 1 à 2 % des photos (scènes sans repère, comme une grotte).
+# Une petite inclinaison lue peut donc venir d'une erreur de lecture : on corrige la moitié de 3°, presque tout au-delà
+# de 10°. Sur les photos d'entraînement, toute valeur entre 1,5 et 3 convient aussi bien.
+DOUTE_LECTURE = 3  # degrés
+DESACCORD = 5, 10  # degrés : écart accepté entre appareil et image, sur une photo peu penchée puis très penchée
+ERREUR_NIVEAU_CAPTEUR, ERREUR_NIVEAU_IMAGE = 2, 4  # degrés, sur chaque axe
+INCLINAISON_MESUREE = 60  # degrés : au-delà, le redressement n'a pas été évalué
 
 
 def soleil_annee(lat, inclinaison=30, orientation=0):
@@ -65,24 +83,34 @@ def perte_et_indecision(ciel, soleil, azimut_centre, R=None):
     L'indécision vaut 0 si chaque position est nettement ciel ou obstacle, 100 si tout est à 50/50."""
     p = echantillon(ciel, *vers_image(soleil["dir"], azimut_centre, R))
     e = soleil["energie"] / soleil["energie"].sum()
-    return 100 * float(e @ (p <= 0.5)), 100 * float(e @ (4 * p * (1 - p)))
+    return min(100.0, 100 * float(e @ (p <= 0.5))), 100 * float(e @ (4 * p * (1 - p)))  # min : arrondi de la somme
 
 
-def intervalle(ciel, soleil, azimut_centre, facteur, erreur_azimut, erreur_niveau, graine=0):
-    """Intervalle à 90 % sur la perte annuelle, par tirages : erreur du modèle, de boussole et de niveau.
+def ecart_type_modele(indecision, facteur):
+    """Écart-type de l'erreur due au masque sur la perte annuelle (points de %).
 
-    erreur_azimut et erreur_niveau sont des erreurs maximales plausibles (degrés), tirées uniformément."""
-    rng = np.random.default_rng(graine)
-    tirages = []
-    for _ in range(NB_TIRAGES):
-        az = azimut_centre + rng.uniform(-1, 1) * erreur_azimut
-        R = matrice_inclinaison(*(rng.uniform(-1, 1, 2) * erreur_niveau))
-        perte, indecision = perte_et_indecision(ciel, soleil, az, R)
-        # facteur * (indécision + plancher) contient 90 % des écarts, soit 1,645 écart-type d'une loi normale
-        ecart_type = facteur * (indecision + PLANCHER_INDECISION) / 1.645
-        tirages.append(perte + rng.normal() * ecart_type)
-    bas, haut = np.quantile(tirages, (0.05, 0.95))
-    return max(0.0, float(bas)), min(100.0, float(haut))
+    facteur * (indécision + plancher) contient 90 % des écarts, soit 1,645 écart-type d'une loi normale."""
+    return facteur * (indecision + PLANCHER_INDECISION) / 1.645
+
+
+def quantiles_90(centres, ecarts_types):
+    """Quantiles à 5 et 95 % quand chaque pose essayée a son propre résultat et sa propre erreur, de loi normale."""
+    valeurs = np.asarray(centres)[:, None] + np.asarray(ecarts_types)[:, None] * NORMALE
+    return tuple(float(x) for x in np.quantile(valeurs, (0.05, 0.95)))
+
+
+def intervalle(ciel, soleil, azimut_centre, facteur, erreur_azimut, erreur_niveau):
+    """Intervalle à 90 % sur la perte annuelle, qui réunit l'erreur du modèle, de boussole et de niveau.
+
+    erreur_azimut et erreur_niveau sont des erreurs maximales plausibles (degrés), réparties uniformément."""
+    pertes, ecarts = [], []
+    for x, y, z in 2 * ESSAIS[:, :3] - 1:
+        perte, indecision = perte_et_indecision(ciel, soleil, azimut_centre + x * erreur_azimut,
+                                                matrice_inclinaison(y * erreur_niveau, z * erreur_niveau))
+        pertes.append(perte)
+        ecarts.append(ecart_type_modele(indecision, facteur))
+    bas, haut = quantiles_90(pertes, ecarts)
+    return max(0.0, bas), min(100.0, haut)
 
 
 def bilan_annuel(ciel, azimut_centre, s):
@@ -108,6 +136,8 @@ def figure(img, ciel, bilan, s, u, v, visible, titre, chemin):
     a1.imshow(vue)
     for jour, nom in ((172, "21 juin"), (79, "20 mars"), (355, "21 décembre")):
         k = s["jour"] == jour
+        if not k.any():  # au-delà du cercle polaire, le soleil ne se lève pas ce jour-là
+            continue
         a1.scatter(u[k] * 1600, v[k] * 800, s=9, c=np.where(visible[k], "#ffd400", "#d11a2a"), linewidths=0)
         midi = np.flatnonzero(k)[np.argmax(s["dir"][k][:, 2])]
         a1.annotate(nom, (u[midi] * 1600, v[midi] * 800), xytext=(0, 7), textcoords="offset points",
@@ -128,51 +158,147 @@ def figure(img, ciel, bilan, s, u, v, visible, titre, chemin):
     plt.close(fig)
 
 
-def estimer_production(a, ciel, horizon):
-    """Production annuelle par PVGIS ou, à défaut, à partir de la météo d'Open-Meteo. None si impossible."""
+def estimer_production(a, ciel, horizon, soleil, facteur):
+    """Production annuelle (kWh) : fourchette calculée avec la météo d'Open-Meteo, et valeur de PVGIS s'il répond."""
     from etape6_horizon_pvgis import PvgisIndisponible, pvgis
-    from production import MeteoIndisponible, charger_meteo, produire
-    if a.production in ("auto", "pvgis"):
-        try:
-            sans, avec = (pvgis(a.lat, a.lon, a.kwc, a.inclinaison, a.orientation, a.perte, x)["kwh_an"]
-                          for x in ("relief", horizon))
-            # PVGIS ne donne qu'une valeur, plutôt optimiste : voir production.py
-            return {"source": "PVGIS", "sans_obstacle": sans, "avec_obstacles_min": avec, "avec_obstacles_max": avec}
-        except PvgisIndisponible as e:
-            print(e)
+    from production import MeteoIndisponible, charger_meteo, intervalle as intervalle_kwh, produire
+    r = {}
     if a.production in ("auto", "open-meteo"):
         try:
             meteo = charger_meteo(a.lat, a.lon)
-            reglages = (meteo, a.lat, a.lon, a.kwc, a.inclinaison, a.orientation, a.perte)
-            return {"source": f"météo Open-Meteo, {meteo['source']}",
-                    "sans_obstacle": produire(*reglages)["kwh_an"],
-                    "avec_obstacles_min": produire(*reglages, ciel, a.azimut_centre)["kwh_an"],
-                    "avec_obstacles_max": produire(*reglages, ciel, a.azimut_centre, masquer_diffus=False)["kwh_an"]}
+            reglages = (a.lat, a.lon, a.kwc, a.inclinaison, a.orientation, a.perte)
+            r["open_meteo"] = {
+                "ensoleillement": str(meteo["source"]), "sans_obstacle": produire(meteo, *reglages)["kwh_an"],
+                "intervalle_90_pct": intervalle_kwh(meteo, reglages, ciel, a.azimut_centre, soleil, facteur,
+                                                    a.erreur_azimut, a.erreur_niveau)}
         except MeteoIndisponible as e:
             print(e)
+    if a.production in ("auto", "pvgis"):
+        try:
+            r["pvgis"] = {nom: pvgis(a.lat, a.lon, a.kwc, a.inclinaison, a.orientation, a.perte, x)["kwh_an"]
+                          for nom, x in (("sans_obstacle", "relief"), ("avec_obstacles", horizon))}
+        except PvgisIndisponible as e:
+            print(e)
+    return r or None
+
+
+def lire_photo(chemin):
+    """Panorama BGR en 2048 x 1024. Arrête le programme avec un message clair si la photo ne convient pas."""
+    try:
+        img = lire_image(chemin)
+    except ValueError as e:
+        sys.exit(str(e))
+    h, w = img.shape[:2]
+    if abs(w / h - 2) > 0.02:
+        sys.exit(f"Il faut un panorama 360° deux fois plus large que haut ; cette image fait {w} x {h}.")
+    return cv2.resize(img, (2048, 1024), interpolation=cv2.INTER_AREA)
+
+
+def format_suspect(img):
+    """Avertissement si l'image, bien que deux fois plus large que haute, n'a pas l'air d'un panorama 360° complet.
+
+    Sur les 180 panoramas du projet, le saut entre les bords gauche et droit ne dépasse pas 2,1 fois celui entre deux
+    colonnes voisines ; il vaut en général 5 fois ou plus sur une photo ordinaire."""
+    x = cv2.resize(img, (1024, 512), interpolation=cv2.INTER_AREA).astype(np.float32)
+    if max(x[lignes, colonnes].mean() for lignes in (slice(16), slice(-16, None))
+           for colonnes in (slice(16), slice(-16, None))) < COIN_NOIR:
+        return ("Attention : les quatre coins de l'image sont noirs. Si c'est le fichier brut d'une caméra 360° (deux cercles "
+                "côte à côte), le résultat est faux : exporte d'abord la photo en panorama équirectangulaire.")
+    if np.abs(x[:, 0] - x[:, -1]).mean() > SAUT_MAX * np.abs(np.diff(x, axis=1)).mean():
+        return ("Attention : les bords gauche et droit de l'image ne se rejoignent pas. Si ce n'est pas un panorama 360° "
+                "complet, le résultat est faux.")
     return None
+
+
+def completer_reglages(a, infos):
+    """Complète azimut et position avec les métadonnées de la photo. Ce qui est tapé à la main l'emporte."""
+    if a.azimut_centre is None:
+        if round(infos.get("cap", 0), 1) % 360 == 0:
+            sys.exit(("La photo indique une direction de 0°, valeur que beaucoup d'appareils sans boussole écrivent par "
+                      "défaut" if "cap" in infos else "La photo n'indique pas sa direction")
+                     + " : ajoute --azimut-centre (180 = centre de la photo au sud, 0 = au nord).")
+        a.azimut_centre = infos["cap"]
+        print(f"Direction lue dans la photo : {a.azimut_centre:.0f}° (boussole de l'appareil, à vérifier si possible)")
+        if a.erreur_azimut is None:
+            a.erreur_azimut = ERREUR_BOUSSOLE_APPAREIL
+    if a.erreur_azimut is None:
+        a.erreur_azimut = ERREUR_AZIMUT
+    if (a.lat is None) != (a.lon is None):
+        sys.exit("Indique --lat et --lon ensemble.")
+    if a.lat is None and "lat" in infos:
+        a.lat, a.lon = infos["lat"], infos["lon"]
+        print(f"Position lue dans la photo (GPS) : latitude {a.lat:.2f}, longitude {a.lon:.2f}")
+    elif a.lat is None:
+        a.lat, a.lon = PARIS
+        print("Position non indiquée : calcul pour Paris (--lat et --lon pour changer)")
+    if a.orientation is None:
+        a.orientation = 0 if a.lat >= 0 else 180
+        if a.lat < 0:
+            print("Panneau supposé tourné vers le nord (hémisphère sud) ; --orientation pour changer")
+
+
+def choisir_niveau(estimee, infos):
+    """Rotation monde -> appareil à corriger, son origine et l'erreur de niveau à prévoir (degrés).
+
+    L'inclinaison notée par l'appareil est plus fine que celle lue dans l'image, mais elle peut être fausse : signe
+    inversé, valeur par défaut, photo déjà redressée par une application. Elle ne sert donc que si l'image la confirme :
+    un écart de 5° au plus (l'erreur de lecture, neuf fois sur dix) ou, au-delà de 10° lus, de la moitié de l'inclinaison
+    lue sans dépasser 10°. La verticale lue doit aussi être plus proche de la valeur notée que d'une photo droite.
+    L'erreur prévue couvre alors l'écart entre les deux.
+    Sinon, c'est l'inclinaison lue dans l'image qui sert. Une petite valeur n'est corrigée qu'en partie, car elle peut
+    venir d'une erreur de lecture : 50 % pour 3° lus, 74 % pour 5°, 92 % pour 10°."""
+    lue = inclinaison(estimee)
+    notee = infos.get("tangage", 0), infos.get("roulis", 0)
+    if any(round(x, 1) for x in notee):  # zéro, ou presque : valeur écrite par défaut, sans mesure
+        try:
+            capteur = rotation_pose(*notee)
+            ecart = angle_entre(estimee, capteur)
+            if ecart <= min(lue, np.clip(lue / 2, *DESACCORD)):
+                return capteur, "capteur", max(ERREUR_NIVEAU_CAPTEUR, ecart)
+        except ValueError:  # l'appareil dit viser le ciel ou le sol
+            pass
+    return attenuer(estimee, lue ** 2 / (lue ** 2 + DOUTE_LECTURE ** 2)), "image", ERREUR_NIVEAU_IMAGE
+
+
+def nombre(mini, maxi):
+    """Type d'option argparse : un nombre compris entre mini et maxi."""
+    def lire(texte):
+        try:
+            v = float(texte)
+        except ValueError:
+            v = np.nan
+        if not mini <= v <= maxi:  # refuse aussi nan
+            raise argparse.ArgumentTypeError(f"« {texte} » : il faut un nombre entre {mini} et {maxi}")
+        return v
+    return lire
 
 
 def main():
     ap = argparse.ArgumentParser(description="Analyse d'ombrage d'une photo 360°")
     ap.add_argument("photo", help="panorama équirectangulaire (2:1)")
-    ap.add_argument("--azimut-centre", type=float, required=True,
-                    help="direction visée au centre de la photo, depuis le nord (180 = sud)")
-    ap.add_argument("--lat", type=float, default=48.85)
-    ap.add_argument("--lon", type=float, default=2.35)
-    ap.add_argument("--inclinaison", type=float, default=30, help="inclinaison du panneau (degrés)")
-    ap.add_argument("--orientation", type=float, default=0, help="0 = sud, 90 = ouest, -90 = est")
-    ap.add_argument("--kwc", type=float, default=1.0, help="puissance crête installée")
-    ap.add_argument("--perte", type=float, default=14, help="pertes du système (%%)")
-    ap.add_argument("--erreur-azimut", type=float, default=5,
-                    help="erreur maximale plausible sur --azimut-centre (degrés), pour la marge d'erreur")
-    ap.add_argument("--erreur-niveau", type=float, default=2,
-                    help="défaut de niveau maximal plausible de l'appareil (degrés), pour la marge d'erreur")
+    ap.add_argument("--azimut-centre", type=nombre(-360, 360),
+                    help="direction visée au centre de la photo, depuis le nord (180 = sud) ; par défaut, celle "
+                         "enregistrée par l'appareil")
+    ap.add_argument("--lat", type=nombre(-90, 90), help="par défaut : position GPS de la photo, sinon Paris")
+    ap.add_argument("--lon", type=nombre(-180, 180))
+    ap.add_argument("--inclinaison", type=nombre(0, 90), default=30, help="inclinaison du panneau (degrés)")
+    ap.add_argument("--orientation", type=nombre(-180, 180),
+                    help="0 = sud, 90 = ouest, -90 = est, 180 = nord ; par défaut, vers l'équateur")
+    ap.add_argument("--kwc", type=nombre(0.01, 1e6), default=1.0, help="puissance crête installée")
+    ap.add_argument("--perte", type=nombre(0, 99), default=14, help="pertes du système (%%)")
+    ap.add_argument("--erreur-azimut", type=nombre(0, 180),
+                    help=f"erreur maximale plausible sur la direction (degrés), pour la marge d'erreur ; par défaut "
+                         f"{ERREUR_AZIMUT}, ou {ERREUR_BOUSSOLE_APPAREIL} si elle vient de la boussole de l'appareil")
+    ap.add_argument("--niveau", default="auto", choices=("auto", "aucun"),
+                    help="auto : redresse une photo penchée ; aucun : la photo est supposée droite")
+    ap.add_argument("--erreur-niveau", type=nombre(0, 90),
+                    help=f"défaut de niveau maximal plausible (degrés), pour la marge d'erreur ; par défaut "
+                         f"{ERREUR_NIVEAU_IMAGE}, {ERREUR_NIVEAU_CAPTEUR} à {DESACCORD[1]} si l'appareil a noté son "
+                         f"inclinaison, {ERREUR_NIVEAU_CAPTEUR} avec --niveau aucun")
     ap.add_argument("--modele", default="360jepa_p", choices=("360jepa_p", "360jepa_c"))
     ap.add_argument("--appareil", default="auto", choices=("auto", "cuda", "directml", "cpu"))
     ap.add_argument("--production", default="auto", choices=("auto", "pvgis", "open-meteo", "aucune"),
-                    help="source de la production annuelle ; auto : PVGIS, puis Open-Meteo s'il est en panne ; "
-                         "aucune : pas d'accès réseau")
+                    help="source de la production annuelle ; auto : les deux ; aucune : pas d'accès réseau")
     ap.add_argument("--sortie", default=str(RESULTATS / "ombrage"))
     a = ap.parse_args()
 
@@ -180,22 +306,48 @@ def main():
     if marge is None:
         sys.exit(f"Marge d'erreur non calibrée : lance d'abord python calibrer_marge.py --modele {a.modele}")
 
-    # imdecode plutôt que imread : accepte les chemins accentués sous Windows
+    sonde = np.load(SONDES / f"{a.modele}.npz")
+    if marge["sonde"] != empreinte_sonde(sonde):
+        print("Attention : la marge d'erreur a été calculée pour une autre sonde. Relance "
+              f"python calibrer_marge.py --modele {a.modele}")
+    img = lire_photo(a.photo)
+    if probleme := format_suspect(img):
+        print(probleme)
+    infos = lire_metadonnees(a.photo)
+    completer_reglages(a, infos)
+    sortie = Path(a.sortie)
     try:
-        img = cv2.imdecode(np.fromfile(a.photo, np.uint8), cv2.IMREAD_COLOR)
+        sortie.mkdir(parents=True, exist_ok=True)
     except OSError as e:
-        sys.exit(f"Photo illisible : {e}")
-    if img is None:
-        sys.exit(f"Ce fichier n'est pas une image lisible : {a.photo}")
-    h, w = img.shape[:2]
-    if abs(w / h - 2) > 0.02:
-        sys.exit(f"Il faut un panorama 360° deux fois plus large que haut ; cette image fait {w} x {h}.")
-    img = cv2.resize(img, (2048, 1024), interpolation=cv2.INTER_AREA)
+        sys.exit(f"Dossier de sortie inutilisable : {e}")
 
     from moteur import Moteur
-    sonde = np.load(SONDES / f"{a.modele}.npz")
-    moteur = Moteur(a.modele, int(sonde["hauteur"]), int(sonde["couches"]), a.appareil)
+    try:
+        sonde_niveau = charger_sonde(a.modele, sonde) if a.niveau == "auto" else None
+    except ValueError as e:
+        sys.exit(f"Redressement impossible, {e} (ou ajoute --niveau aucun si la photo est droite).")
+    try:
+        moteur = Moteur(a.modele, int(sonde["hauteur"]), int(sonde["couches"]), a.appareil)
+    except Exception as e:  # réseau coupé au premier téléchargement, mémoire insuffisante, carte absente...
+        sys.exit(f"Modèle impossible à charger : {e}")
     t0 = time.perf_counter()
+    R, origine, erreur_niveau = np.eye(3), "droite", ERREUR_NIVEAU_CAPTEUR
+    if a.niveau == "auto":
+        try:
+            estimee = estimer_rotation(moteur, sonde_niveau, img)
+            R, origine, erreur_niveau = choisir_niveau(estimee, infos)
+        except ValueError as e:
+            sys.exit(f"Impossible de redresser la photo : {e}. Reprends-la en tenant l'appareil droit "
+                     "(--niveau aucun ne convient que si elle est déjà droite).")
+        if inclinaison(R) >= 1:
+            print(f"Photo redressée de {inclinaison(R):.0f}° avant l'analyse "
+                  + ("(inclinaison notée par l'appareil)" if origine == "capteur" else "(verticale lue dans l'image)"))
+        if inclinaison(R) > INCLINAISON_MESUREE:
+            print(f"Attention : au-delà de {INCLINAISON_MESUREE}°, la précision du redressement n'a pas été mesurée. "
+                  "Vérifie la figure.")
+        img = redresser(img, R)
+    if a.erreur_niveau is None:
+        a.erreur_niveau = erreur_niveau
     ciel = predire_ciel(moteur, sonde["w"], sonde["b"], img)
     print(f"Ciel détecté en {time.perf_counter() - t0:.1f} s ({moteur.materiel or 'processeur'})")
 
@@ -207,31 +359,37 @@ def main():
 
     from etape6_horizon_pvgis import profil_horizon
     horizon = profil_horizon(ciel, a.azimut_centre)
-    production = estimer_production(a, ciel, horizon)
-
-    sortie = Path(a.sortie)
-    sortie.mkdir(parents=True, exist_ok=True)
     nom = Path(a.photo).stem
     titre = (f"Les obstacles cachent {perte:.0f} % de l'énergie solaire directe sur l'année "
              f"(entre {bas:.0f} et {haut:.0f} %)")
-    cv2.imencode(".png", (ciel * 255).round().astype(np.uint8))[1].tofile(str(sortie / f"{nom}_ciel.png"))
+    ecrire_image(sortie / f"{nom}_ciel.png", (ciel * 255).round().astype(np.uint8))
     figure(img, ciel, bilan, s, u, v, visible, titre, sortie / f"{nom}_ombrage.png")
-    ecrire_json(sortie / f"{nom}_bilan.json", {
+    resume = {
         "photo": Path(a.photo).name, "azimut_centre": a.azimut_centre, "lat": a.lat, "lon": a.lon,
         "inclinaison": a.inclinaison, "orientation": a.orientation, "kwc": a.kwc, "modele": a.modele,
         "perte_energie_directe_pct": perte, "intervalle_90_pct": [bas, haut],
-        "erreur_azimut_deg": a.erreur_azimut, "erreur_niveau_deg": a.erreur_niveau, "heures_soleil_an": heures, "heures_soleil_possibles_an": possibles,
+        "erreur_azimut_deg": a.erreur_azimut, "erreur_niveau_deg": a.erreur_niveau,
+        "inclinaison_corrigee_deg": inclinaison(R), "origine_niveau": origine,
+        "heures_soleil_an": heures, "heures_soleil_possibles_an": possibles,
         "par_mois": {k: x.round(2).tolist() for k, x in bilan.items()},
-        "horizon_deg_depuis_nord": horizon, "production_kwh_an": production})
-
+        "horizon_deg_depuis_nord": horizon, "production_kwh_an": None}
+    ecrire_json(sortie / f"{nom}_bilan.json", resume)
     print(titre)
     print(f"Soleil direct : {heures:.0f} h par an sur {possibles:.0f} possibles (ciel clair)")
+    print(f"Figure : {sortie / f'{nom}_ombrage.png'}", flush=True)
+
+    # En dernier : les services en ligne peuvent être lents, ou ne pas répondre
+    production = estimer_production(a, ciel, horizon, s, marge["facteur"])
     if production:
-        bornes = sorted({round(production[k]) for k in ("avec_obstacles_min", "avec_obstacles_max")})
-        print(f"Production estimée ({production['source']}) : "
-              + (f"entre {bornes[0]} et {bornes[1]}" if len(bornes) == 2 else str(bornes[0]))
-              + f" kWh par an, contre {production['sans_obstacle']:.0f} sans les obstacles proches")
-    print(f"Figure : {sortie / f'{nom}_ombrage.png'}")
+        ecrire_json(sortie / f"{nom}_bilan.json", {**resume, "production_kwh_an": production})
+    if production and "open_meteo" in production:
+        p = production["open_meteo"]
+        print("Production estimée : entre {:.0f} et {:.0f} kWh par an".format(*p["intervalle_90_pct"])
+              + f", contre {p['sans_obstacle']:.0f} sans obstacle (météo Open-Meteo, {p['ensoleillement']})")
+    if production and "pvgis" in production:
+        p = production["pvgis"]
+        print(f"Production selon PVGIS : {p['avec_obstacles']:.0f} kWh par an, contre {p['sans_obstacle']:.0f} sans "
+              "les obstacles proches")
 
 
 if __name__ == "__main__":

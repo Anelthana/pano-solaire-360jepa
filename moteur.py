@@ -45,20 +45,24 @@ def _essai_directml():
         x, y = (helper.make_tensor_value_info(n, TensorProto.FLOAT, [2, 2]) for n in "xy")
         m = helper.make_model(helper.make_graph([helper.make_node("MatMul", ["x", "x"], ["y"])], "essai", [x], [y]),
                               opset_imports=[helper.make_opsetid("", 18)], ir_version=10)
-        r = _ouvrir_session(m.SerializeToString()).run(None, {"x": np.eye(2, dtype=np.float32)})[0]
+        r = ouvrir_session(m.SerializeToString()).run(None, {"x": np.eye(2, dtype=np.float32)})[0]
         return bool(np.allclose(r, np.eye(2)))
     except Exception:  # pilote absent, carte virtuelle, paquet onnx manquant... : on prendra le processeur
         return False
 
 
-def _ouvrir_session(modele):
+def ouvrir_session(modele):
     import onnxruntime as ort
     opt = ort.SessionOptions()
     opt.enable_mem_pattern = False  # exigé par DirectML
     opt.log_severity_level = 4
-    s = ort.InferenceSession(modele, opt, providers=["DmlExecutionProvider"], enable_fallback=0)
-    if s.get_providers()[0] != "DmlExecutionProvider":  # repli silencieux sur le processeur
-        raise RuntimeError("DirectML indisponible")
+    try:
+        s = ort.InferenceSession(modele, opt, providers=["DmlExecutionProvider"], enable_fallback=0)
+        if s.get_providers()[0] != "DmlExecutionProvider":  # repli silencieux sur le processeur
+            raise RuntimeError("DirectML indisponible")
+    except Exception as e:
+        raise RuntimeError("La carte graphique n'a pas pu charger le modèle. Le plus souvent, la mémoire manque : ferme "
+                           "des programmes et relance, ou utilise --appareil cpu.") from e
     return s
 
 
@@ -96,14 +100,10 @@ def _session_directml(nom, hauteur, couches):
     if not chemin.exists():
         print(f"  conversion de {nom} pour la carte graphique (une seule fois)...", flush=True)
         exporter_onnx(nom, hauteur, couches, chemin)
-    try:
-        return _ouvrir_session(str(chemin))
-    except Exception as e:
-        raise RuntimeError("DirectML a refusé le modèle ; relance avec --appareil cpu") from e
+    return ouvrir_session(str(chemin))
 
 
 def exporter_onnx(nom, hauteur, couches, chemin):
-    import onnx
     import torch
 
     class Patchs(torch.nn.Module):
@@ -114,13 +114,19 @@ def exporter_onnx(nom, hauteur, couches, chemin):
         def forward(self, x):
             return self.m(pixel_values=x).last_hidden_state[:, NB_JETONS_SPECIAUX:]
 
+    convertir(Patchs(charger_encodeur(nom, "cpu", couches)).eval(), (1, 3, hauteur, 2 * hauteur), chemin)
+
+
+def convertir(modele, forme, chemin):
+    """Convertit un modèle PyTorch à une entrée de forme fixe en fichier ONNX accepté par DirectML."""
+    import onnx
+    import torch
     chemin.parent.mkdir(parents=True, exist_ok=True)
     provisoire = chemin.with_name(chemin.stem + "_provisoire.onnx")
     poids = chemin.name + ".data"
-    modele = Patchs(charger_encodeur(nom, "cpu", couches)).eval()
     with torch.no_grad():
-        prog = torch.onnx.export(modele, (torch.zeros(1, 3, hauteur, 2 * hauteur),), dynamo=True,
-                                 opset_version=18, input_names=["x"], output_names=["f"], verbose=False)
+        prog = torch.onnx.export(modele, (torch.zeros(*forme),), dynamo=True, opset_version=18,
+                                 input_names=["x"], output_names=["f"], verbose=False)
     prog.save(str(provisoire), external_data=True)
     os.replace(str(provisoire) + ".data", chemin.parent / poids)
     m = onnx.load(str(provisoire), load_external_data=False)

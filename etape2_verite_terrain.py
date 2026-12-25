@@ -10,13 +10,14 @@ comme une photo 360° prise de travers. Le masque est tourné exactement de la m
 import argparse
 import math
 import random
+from types import SimpleNamespace
 
 import cv2
 import numpy as np
 import torch
 
-from commun import (DONNEES, MASQUES, PANOS, RESULTATS, TESTS, dir_vers_uv, ecrire_json, lire_json,
-                    matrice_inclinaison, tourner_pano, uv_vers_dir)
+from commun import (DONNEES, MASQUES, PANOS, POIDS, RESULTATS, TESTS, dir_vers_uv, ecrire_image, ecrire_json,
+                    lire_image, lire_json, matrice_inclinaison, tourner_pano, uv_vers_dir)
 
 VUES = ([(0, y) for y in range(0, 360, 45)] + [(45, y) for y in range(30, 360, 60)] + [(90, 0)]
         + [(-45, y) for y in range(0, 360, 90)] + [(-90, 0)])
@@ -64,6 +65,44 @@ def _en_grille(a, largeur=1024):
     return np.pad(a, (0, -len(a) % largeur)).reshape(-1, largeur)
 
 
+class Logits(torch.nn.Module):
+    def __init__(self, m):
+        super().__init__()
+        self.m = m
+
+    def forward(self, x):
+        return self.m(pixel_values=x).logits
+
+
+class SegformerDirectML:
+    """SegFormer sur une carte graphique AMD ou Intel, avec la même interface que le modèle PyTorch."""
+
+    def __init__(self, modele, taille, chemin):
+        from moteur import convertir, ouvrir_session
+        if not chemin.exists():
+            print("  conversion de SegFormer pour la carte graphique (une seule fois)...", flush=True)
+            convertir(Logits(modele).eval(), (1, 3, taille, taille), chemin)
+        self.session = ouvrir_session(str(chemin))
+
+    def __call__(self, pixel_values):
+        return SimpleNamespace(logits=torch.from_numpy(self.session.run(None, {"x": pixel_values.numpy()})[0]))
+
+
+def charger_segformer(nom, taille, appareil="auto"):
+    """Préparation d'image, modèle, indice de la classe « ciel » et appareil PyTorch des entrées."""
+    from transformers import AutoImageProcessor, SegformerForSemanticSegmentation
+    from moteur import choisir_appareil
+    appareil = choisir_appareil(appareil)
+    proc = AutoImageProcessor.from_pretrained(nom)
+    proc.do_resize = False
+    modele = SegformerForSemanticSegmentation.from_pretrained(nom).eval()
+    idx_ciel = next(int(i) for i, n in modele.config.id2label.items() if n.lower() == "sky")
+    if appareil == "directml":
+        chemin = POIDS / "onnx" / f"{nom.split('/')[-1]}_{taille}.onnx"
+        return proc, SegformerDirectML(modele, taille, chemin), idx_ciel, "cpu"
+    return proc, modele.to(appareil), idx_ciel, appareil
+
+
 def masque_ciel(pano_bgr, proc, modele, idx_ciel, device, tables):
     taille = tables["taille"]
     somme = np.zeros_like(tables["poids"])
@@ -85,7 +124,7 @@ def apercu(pano_bgr, masque, chemin):
     m = cv2.resize(masque, (pano_bgr.shape[1], pano_bgr.shape[0]))[..., None]
     bleu = np.array([255, 120, 0], np.float32)
     teinte = pano_bgr * (1 - 0.55 * m) + bleu * 0.55 * m
-    cv2.imwrite(str(chemin), cv2.resize(teinte.astype(np.uint8), (1024, 512)), [cv2.IMWRITE_JPEG_QUALITY, 85])
+    ecrire_image(chemin, cv2.resize(teinte.astype(np.uint8), (1024, 512)), 85)
 
 
 def main():
@@ -94,17 +133,13 @@ def main():
     ap.add_argument("--taille", type=int, default=640, help="taille des vues perspectives")
     ap.add_argument("--fov", type=float, default=100)
     ap.add_argument("--graine", type=int, default=0)
+    ap.add_argument("--appareil", default="auto", choices=("auto", "cuda", "directml", "cpu"))
     a = ap.parse_args()
 
-    from transformers import AutoImageProcessor, SegformerForSemanticSegmentation
-    device = "cuda" if torch.cuda.is_available() else "cpu"
-    proc = AutoImageProcessor.from_pretrained(a.modele)
-    proc.do_resize = False
-    modele = SegformerForSemanticSegmentation.from_pretrained(a.modele).eval().to(device)
-    idx_ciel = next(int(i) for i, n in modele.config.id2label.items() if n.lower() == "sky")
-
+    proc, modele, idx_ciel, device = charger_segformer(a.modele, a.taille, a.appareil)
     jeu = lire_json(DONNEES / "jeu.json")
-    ids = jeu["train"] + jeu["test"]
+    tests_ids = jeu["test"] + jeu.get("test_etendu", [])
+    ids = jeu["train"] + tests_ids
     apercus = RESULTATS / "apercus_verite_terrain"
     apercus.mkdir(exist_ok=True)
     tables = None
@@ -112,12 +147,12 @@ def main():
         dest = MASQUES / f"{aid}.png"
         if dest.exists():
             continue
-        pano = cv2.imread(str(PANOS / f"{aid}.jpg"))
+        pano = lire_image(PANOS / f"{aid}.jpg")
         if tables is None or tables["entree"] != pano.shape[:2]:
             tables = preparer_vues(*pano.shape[:2], a.taille, a.fov, pano.shape[0])
             tables["entree"] = pano.shape[:2]
         m = masque_ciel(pano, proc, modele, idx_ciel, device, tables)
-        cv2.imwrite(str(dest), (m * 255).round().astype(np.uint8))
+        ecrire_image(dest, (m * 255).round().astype(np.uint8))
         if i % 10 == 0 or aid in jeu["test"][:5]:
             apercu(pano, m, apercus / f"{aid}.jpg")
         print(f"[{i + 1}/{len(ids)}] {aid} : {100 * m.mean():.0f} % de ciel")
@@ -125,16 +160,16 @@ def main():
     # Jeu de test : versions droite et inclinée, orientation au hasard
     rnd = random.Random(a.graine)
     tests = {}
-    for aid in jeu["test"]:
+    for aid in tests_ids:
         tangage = rnd.uniform(30, 60) * rnd.choice([-1, 1])
         roulis = rnd.uniform(-20, 20)
         lacet = rnd.uniform(0, 360)
         R = matrice_inclinaison(tangage, roulis, lacet)
         azimut_centre = rnd.uniform(0, 360)  # direction (depuis le nord) du centre de l'image
-        pano = cv2.imread(str(PANOS / f"{aid}.jpg"))
-        m = cv2.imread(str(MASQUES / f"{aid}.png"), cv2.IMREAD_GRAYSCALE)
-        cv2.imwrite(str(TESTS / f"{aid}__incline.jpg"), tourner_pano(pano, R), [cv2.IMWRITE_JPEG_QUALITY, 93])
-        cv2.imwrite(str(TESTS / f"{aid}__incline_masque.png"), tourner_pano(m, R))
+        pano = lire_image(PANOS / f"{aid}.jpg")
+        m = lire_image(MASQUES / f"{aid}.png", cv2.IMREAD_GRAYSCALE)
+        ecrire_image(TESTS / f"{aid}__incline.jpg", tourner_pano(pano, R), 93)
+        ecrire_image(TESTS / f"{aid}__incline_masque.png", tourner_pano(m, R))
         tests[aid] = {"tangage": tangage, "roulis": roulis, "lacet": lacet, "R": R.tolist(),
                       "azimut_centre": azimut_centre}
     ecrire_json(DONNEES / "tests.json", tests)

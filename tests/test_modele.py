@@ -72,6 +72,22 @@ def test_conversion_onnx_fidele(petit_modele, tmp_path):
     np.testing.assert_allclose(s.run(None, {"x": x.numpy()})[0], attendu, atol=1e-3)
 
 
+def test_conversion_segformer_fidele(tmp_path):
+    ort = pytest.importorskip("onnxruntime")
+    pytest.importorskip("onnxscript")
+    from transformers import SegformerConfig, SegformerForSemanticSegmentation
+    torch.manual_seed(0)
+    m = SegformerForSemanticSegmentation(SegformerConfig(
+        depths=[1, 1, 1, 1], hidden_sizes=[8, 16, 24, 32], num_attention_heads=[1, 2, 3, 4], decoder_hidden_size=16,
+        num_labels=5)).eval()
+    moteur.convertir(e2.Logits(m).eval(), (1, 3, 64, 64), tmp_path / "s.onnx")
+    s = ort.InferenceSession(str(tmp_path / "s.onnx"), providers=["CPUExecutionProvider"])
+    x = torch.randn(1, 3, 64, 64)
+    with torch.no_grad():
+        attendu = m(pixel_values=x).logits.numpy()
+    np.testing.assert_allclose(s.run(None, {"x": x.numpy()})[0], attendu, atol=1e-4)
+
+
 @pytest.mark.skipif(moteur.carte_directml() is None, reason="pas de carte graphique DirectML")
 def test_directml_comme_le_processeur(petit_modele):
     a = moteur.Moteur("petit", 64, appareil="directml")(photo())

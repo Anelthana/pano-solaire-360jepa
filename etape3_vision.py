@@ -8,6 +8,7 @@
 """
 import argparse
 import random
+import sys
 import threading
 import time
 
@@ -16,10 +17,12 @@ import numpy as np
 import torch
 
 from commun import (COUCHES, DONNEES, MASQUES, PANOS, RESULTATS, SONDES, VERSIONS, CompteurEnergie,
-                    charger_test, echantillon, ecrire_json, energie_directe, heures_soleil, lire_json,
-                    matrice_inclinaison, nb_threads, nom_processeur, points_soleil, poids_sphere,
+                    charger_test, echantillon, ecrire_image, ecrire_json, energie_directe, heures_soleil, lire_image,
+                    lire_json, lire_masque, matrice_inclinaison, nb_threads, nom_processeur, points_soleil, poids_sphere,
                     predire_ciel, tourner_pano)
 from moteur import Moteur, choisir_appareil
+
+HAUTEUR_ENTREE = 512
 
 
 class Mesure:
@@ -101,8 +104,7 @@ def images_entrainement(ids, graine):
     """Chaque panorama d'entraînement, droit puis incliné au hasard (mêmes amplitudes que le test)."""
     rnd = random.Random(graine)
     for aid in ids:
-        img = cv2.imread(str(PANOS / f"{aid}.jpg"))
-        masque = cv2.imread(str(MASQUES / f"{aid}.png"), cv2.IMREAD_GRAYSCALE).astype(np.float32) / 255
+        img, masque = lire_image(PANOS / f"{aid}.jpg"), lire_masque(MASQUES / f"{aid}.png")
         yield img, masque
         R = matrice_inclinaison(rnd.uniform(30, 60) * rnd.choice([-1, 1]), rnd.uniform(-20, 20), rnd.uniform(0, 360))
         yield tourner_pano(img, R), tourner_pano(masque, R)
@@ -117,16 +119,101 @@ def inter_union(pred, ref, poids):
     return float((poids * (p & r)).sum()), float((poids * (p | r)).sum())
 
 
+def evaluer(moteur, w, b, ids, tests, mesure, affinage=True, apercus=None):
+    """Scores de chaque panorama, droit et incliné. `mesure` ne chronomètre que l'inférence."""
+    # Seules les images (uint8) sont gardées en mémoire ; les masques sont relus au moment du score
+    entrees = {(aid, v): charger_test(aid, v)[0] for aid in ids for v in VERSIONS}
+    preds = {}
+    with mesure:
+        for cle, img in entrees.items():
+            preds[cle] = predire_ciel(moteur, w, b, img, affinage).astype(np.float16)
+
+    par_image = []
+    poids_cache = {}
+    for aid, version in entrees:
+        pred = preds.pop((aid, version)).astype(np.float32)
+        ref = charger_test(aid, version)[1]
+        if ref.shape not in poids_cache:
+            poids_cache[ref.shape] = poids_sphere(*ref.shape)
+        inter, union = inter_union(pred, ref, poids_cache[ref.shape])
+        res = {"id": aid, "version": version, "inter_ciel": inter, "union_ciel": union}
+        for pas, nom_pas in ((1.0, "horaire"), (1 / 6, "fin")):
+            pts = points_soleil(tests[aid], version, ref, pas)
+            p_pred = echantillon(pred, [p["u"] for p in pts], [p["v"] for p in pts])
+            vis_pred = [bool(x > 0.5) for x in p_pred]
+            vis_ref = [p["ciel_ref"] for p in pts]
+            nets = [i for i, p in enumerate(pts) if not p["ambigu"]]
+            res[nom_pas] = {
+                "nb_points": len(nets),
+                "bons": int(sum(vis_pred[i] == vis_ref[i] for i in nets)),
+                "energie_pred": energie_directe(pts, vis_pred, pas),
+                "energie_ref": energie_directe(pts, vis_ref, pas),
+                "heures_pred": heures_soleil(pts, vis_pred, pas),
+                "heures_ref": heures_soleil(pts, vis_ref, pas),
+            }
+            if nom_pas == "horaire":
+                res["points"] = [{"id": p["id"], "pred": vis_pred[i], "ref": vis_ref[i],
+                                  "ambigu": p["ambigu"]} for i, p in enumerate(pts)]
+        par_image.append(res)
+        if apercus and aid in ids[:6]:
+            apercus.mkdir(parents=True, exist_ok=True)
+            ecrire_image(apercus / f"{aid}__{version}.png", (cv2.resize(pred, (1024, 512)) * 255).astype(np.uint8))
+    return par_image
+
+
+def scores_confiance(par_image, tirages=4000):
+    """Précision des points soleil et IoU du ciel (%), avec leur intervalle à 95 % (tirage des panoramas avec remise)."""
+    out = {}
+    for version in VERSIONS:
+        r = [x for x in par_image if x["version"] == version]
+        c = np.array([[x["horaire"]["bons"], x["horaire"]["nb_points"], x["inter_ciel"], x["union_ciel"]] for x in r], float)
+        k = np.random.default_rng(0).integers(0, len(c), (tirages, len(c)))
+        t = c[k].sum(axis=1)
+        for nom, i in (("precision", 0), ("iou", 2)):
+            bas, haut = np.quantile(100 * t[:, i] / t[:, i + 1], (0.025, 0.975))
+            out[f"{nom}_{version}"] = {"valeur": 100 * c[:, i].sum() / c[:, i + 1].sum(), "bas": bas, "haut": haut}
+    return {"nb_panoramas": len(par_image) // len(VERSIONS), **out}
+
+
+def evaluer_etendu(noms, appareil, compteur, jeu, tests):
+    """Évalue les sondes publiées, sans nouvel entraînement, sur les panoramas ajoutés au test."""
+    bilan = lire_json(RESULTATS / "test_etendu.json", {})  # garde les modèles qui ne sont pas réévalués
+    for nom in noms:
+        sonde = np.load(SONDES / f"{nom}.npz")
+        moteur = Moteur(nom, int(sonde["hauteur"]), int(sonde["couches"]), appareil)
+        ids, par_image = jeu["test_etendu"], []
+        for i in range(0, len(ids), 10):  # par lots : la mémoire reste bornée
+            par_image += evaluer(moteur, sonde["w"], sonde["b"], ids[i:i + 10], tests, Mesure(compteur, appareil))
+            print(f"  [{nom}] {min(i + 10, len(ids))}/{len(ids)}", flush=True)
+        for x in par_image:
+            del x["points"]
+        ecrire_json(RESULTATS / f"etendu_{nom}.json", par_image)
+        depart = lire_json(RESULTATS / f"vision_{nom}.json")["par_image"]
+        bilan[nom] = {"ajoutes": scores_confiance(par_image), "ensemble": scores_confiance(depart + par_image)}
+        for jeu_nom, r in bilan[nom].items():
+            print(f"  {nom}, {jeu_nom} ({r['nb_panoramas']} panoramas) : " + ", ".join(
+                f"{k} {v['valeur']:.1f} [{v['bas']:.1f} ; {v['haut']:.1f}]" for k, v in r.items() if k != "nb_panoramas"))
+    ecrire_json(RESULTATS / "test_etendu.json", bilan)
+
+
+def fichier_sonde(nom, hauteur, couches):
+    """Avec d'autres réglages, la sonde va dans un fichier à part : ombrage.py, sa marge d'erreur et son redressement ne
+    valent que pour les réglages par défaut."""
+    return SONDES / (f"{nom}.npz" if (hauteur, couches) == (HAUTEUR_ENTREE, COUCHES) else f"{nom}_{hauteur}_{couches}.npz")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--modeles", default="360jepa_p,360jepa_c,dinov3",
                     help="liste parmi 360jepa_p, 360jepa_c, dinov3 (DINOv3 demande un accès Hugging Face)")
-    ap.add_argument("--hauteur", type=int, default=512, help="hauteur d'entrée (largeur = 2x)")
+    ap.add_argument("--hauteur", type=int, default=HAUTEUR_ENTREE, help="hauteur d'entrée (largeur = 2x)")
     ap.add_argument("--couches", type=int, default=COUCHES, help="blocs du ViT utilisés, de 1 à 24")
     ap.add_argument("--appareil", default="auto", choices=("auto", "cuda", "directml", "cpu"))
     ap.add_argument("--sans-affinage", action="store_true", help="ne pas recaler le contour du ciel sur l'image")
     ap.add_argument("--graine", type=int, default=1234, help="inclinaisons tirées pour l'entraînement")
     ap.add_argument("--l2", type=float, default=1e-3, help="régularisation de la sonde")
+    ap.add_argument("--etendu", action="store_true",
+                    help="évalue seulement les sondes publiées sur les panoramas ajoutés par etape1 --test-etendu")
     a = ap.parse_args()
 
     appareil = choisir_appareil(a.appareil)
@@ -139,8 +226,16 @@ def main():
     jeu = lire_json(DONNEES / "jeu.json")
     tests = lire_json(DONNEES / "tests.json")
 
-    for nom in a.modeles.split(","):
-        nom = nom.strip()
+    noms = [n.strip() for n in a.modeles.split(",")]
+    if a.etendu:
+        if not jeu.get("test_etendu"):
+            sys.exit("Aucun panorama ajouté au test : lance etape1_donnees.py --test-etendu 90, puis l'étape 2")
+        noms = [n for n in noms if (SONDES / f"{n}.npz").exists()]
+        if not noms:
+            sys.exit(f"Pas de sonde publiée pour {a.modeles}")
+        return evaluer_etendu(noms, appareil, compteur, jeu, tests)
+    rates = []
+    for nom in noms:
         try:
             moteur = Moteur(nom, a.hauteur, a.couches, appareil)
         except Exception as e:
@@ -148,6 +243,8 @@ def main():
             if nom == "dinov3":
                 print("  -> Pour DINOv3 : demande l'accès sur https://huggingface.co/"
                       "facebook/dinov3-vitl16-pretrain-lvd1689m puis lance `hf auth login`.")
+            else:
+                rates.append(nom)
             continue
         print(f"\n=== {nom} ===")
 
@@ -165,56 +262,20 @@ def main():
         # 2) Sonde linéaire
         w, b = (p.numpy() for p in entrainer_sonde(X, Y, a.l2))
         del X, Y
-        np.savez(SONDES / f"{nom}.npz", w=w, b=b, hauteur=a.hauteur, couches=a.couches)
+        np.savez(fichier_sonde(nom, a.hauteur, a.couches), w=w, b=b, hauteur=a.hauteur, couches=a.couches)
 
         # 3) Évaluation : inférence chronométrée puis calcul des scores
         mesure = Mesure(compteur, appareil)
         repos_w = mesure.puissance_repos()
-        # Seules les images (uint8) sont gardées en mémoire ; les masques sont relus au moment du score
-        entrees = {(aid, v): charger_test(aid, v)[0] for aid in jeu["test"] for v in VERSIONS}
-        predire_ciel(moteur, w, b, entrees[next(iter(entrees))])  # échauffement
-        preds = {}
-        with mesure:
-            for cle, img in entrees.items():
-                preds[cle] = predire_ciel(moteur, w, b, img, not a.sans_affinage).astype(np.float16)
-        nb_img = len(entrees)
+        predire_ciel(moteur, w, b, charger_test(jeu["test"][0], "droite")[0])  # échauffement
+        par_image = evaluer(moteur, w, b, jeu["test"], tests, mesure, not a.sans_affinage,
+                            RESULTATS / "predictions" / nom)
+        nb_img = len(par_image)
         wh_net = None
         if mesure.wh is not None and repos_w is not None:
             wh_net = max(0.0, mesure.wh - repos_w * mesure.duree / 3600)
         print(f"  inférence : {nb_img} images en {mesure.duree:.1f} s"
               + (f", {mesure.wh:.3f} Wh au total ({wh_net:.3f} Wh au-dessus du repos)" if mesure.wh else ""))
-
-        par_image = []
-        poids_cache = {}
-        for aid, version in entrees:
-            pred = preds.pop((aid, version)).astype(np.float32)
-            ref = charger_test(aid, version)[1]
-            if ref.shape not in poids_cache:
-                poids_cache[ref.shape] = poids_sphere(*ref.shape)
-            inter, union = inter_union(pred, ref, poids_cache[ref.shape])
-            res = {"id": aid, "version": version, "inter_ciel": inter, "union_ciel": union}
-            for pas, nom_pas in ((1.0, "horaire"), (1 / 6, "fin")):
-                pts = points_soleil(tests[aid], version, ref, pas)
-                p_pred = echantillon(pred, [p["u"] for p in pts], [p["v"] for p in pts])
-                vis_pred = [bool(x > 0.5) for x in p_pred]
-                vis_ref = [p["ciel_ref"] for p in pts]
-                nets = [i for i, p in enumerate(pts) if not p["ambigu"]]
-                res[nom_pas] = {
-                    "nb_points": len(nets),
-                    "bons": int(sum(vis_pred[i] == vis_ref[i] for i in nets)),
-                    "energie_pred": energie_directe(pts, vis_pred, pas),
-                    "energie_ref": energie_directe(pts, vis_ref, pas),
-                    "heures_pred": heures_soleil(pts, vis_pred, pas),
-                    "heures_ref": heures_soleil(pts, vis_ref, pas),
-                }
-                if nom_pas == "horaire":
-                    res["points"] = [{"id": p["id"], "pred": vis_pred[i], "ref": vis_ref[i],
-                                      "ambigu": p["ambigu"]} for i, p in enumerate(pts)]
-            par_image.append(res)
-            if aid in jeu["test"][:6]:
-                d = RESULTATS / "predictions" / nom
-                d.mkdir(parents=True, exist_ok=True)
-                cv2.imwrite(str(d / f"{aid}__{version}.png"), (cv2.resize(pred, (1024, 512)) * 255).astype(np.uint8))
 
         ecrire_json(RESULTATS / f"vision_{nom}.json", {
             "modele": nom, "appareil": appareil, "gpu": moteur.materiel, "hauteur_entree": a.hauteur,
@@ -229,6 +290,8 @@ def main():
         del moteur
         if appareil == "cuda":
             torch.cuda.empty_cache()
+    if rates:
+        sys.exit(f"Non évalué : {', '.join(rates)}. Les résultats enregistrés pour ce modèle sont donc anciens.")
 
 
 if __name__ == "__main__":

@@ -93,6 +93,99 @@
     "overcast_soil_2",
     "bloem_olive_house"
   ],
+  "test_etendu": [
+    "ballawley_park",
+    "autumn_road",
+    "meadow",
+    "park_parking",
+    "felsenlabyrinth",
+    "binnenalster",
+    "hausdorf_meadow",
+    "urban_alley_01",
+    "old_tree_in_city_park",
+    "rural_graffiti_tower",
+    "pine_picnic",
+    "tiber_1",
+    "pretville_street",
+    "urban_street_04",
+    "abandoned_waterworks",
+    "monkstown_castle",
+    "gamrig",
+    "autumn_hockey",
+    "muddy_autumn_forest",
+    "park_music_stage",
+    "garden_nook",
+    "phalzer_forest_01",
+    "german_town_street",
+    "tree_lined_driveway",
+    "tiber_island",
+    "quadrangle_cloudy",
+    "quarry_cloudy",
+    "xiequ_yuan",
+    "beach_cloudy_bridge",
+    "red_church",
+    "autumn_crossing",
+    "skukuza_golf",
+    "tiber_2",
+    "victoria_curve_02",
+    "derelict_underpass",
+    "whipple_creek_regional_park_04",
+    "autumn_forest_03",
+    "whipple_creek_gazebo",
+    "dresden_square",
+    "furstenstein",
+    "missile_launch_facility_03",
+    "victoria_curve_01",
+    "zavelstein",
+    "snowy_forest_path_01",
+    "snowy_hillside_02",
+    "urban_street_01",
+    "green_sanctuary",
+    "pergola_walkway",
+    "xanderklinge",
+    "abandoned_church",
+    "red_wall",
+    "waterbuck_trail",
+    "autumn_forest_02",
+    "eilenriede_labyrinth",
+    "wooden_motel",
+    "lush_dirt_path",
+    "meadow_2",
+    "moulton_falls_train_tunnel_east",
+    "cobblestone_parish_road",
+    "residential_garden",
+    "old_quarry_gerlingen",
+    "stone_alley_03",
+    "forest_slope",
+    "rainforest_trail",
+    "venetian_crossroads",
+    "stone_alley_02",
+    "san_giuseppe_bridge",
+    "overcast_industrial_courtyard",
+    "kloppenheim_03",
+    "suburban_field_01",
+    "fouriesburg_mountain_midday",
+    "nowhere_road",
+    "qwantani_morning",
+    "yellow_field",
+    "snowy_field",
+    "cedar_bridge",
+    "sunny_rose_garden",
+    "abandoned_tank_farm_03",
+    "horn-koppe_spring",
+    "sundowner_overlook",
+    "roofless_ruins",
+    "abandoned_hopper_terminal_03",
+    "waterkloof_farm",
+    "hochsal_field",
+    "suburban_garden",
+    "air_museum_playground",
+    "fouriesburg_mountain_cloudy",
+    "stadium_exterior",
+    "blue_lagoon",
+    "hilltop_construction"
+  ],
+  "graine": 0,
   "source": "Poly Haven (CC0)",
   "infos": {
     "barnaslingan_01": {
@@ -1127,6 +1220,1053 @@
         "light_type": "natural",
         "contrast": "high",
         "backplates": true,
+        "environment": "outdoor",
+        "sky_view": "open"
+      }
+    },
+    "ballawley_park": {
+      "nom": "Ballawley Park",
+      "attributs": {
+        "time_of_day": "afternoon",
+        "weather": "partly_cloudy",
+        "light_type": "natural",
+        "contrast": "high",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "autumn_road": {
+      "nom": "Autumn Road",
+      "attributs": {
+        "time_of_day": "afternoon",
+        "weather": "overcast",
+        "light_type": "natural",
+        "contrast": "low",
+        "season": "autumn",
+        "backplates": true,
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "meadow": {
+      "nom": "Meadow",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "partly_cloudy",
+        "light_type": "natural",
+        "contrast": "low",
+        "season": "summer",
+        "backplates": true,
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "park_parking": {
+      "nom": "Park Parking",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "clear",
+        "light_type": "natural",
+        "contrast": "high",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "felsenlabyrinth": {
+      "nom": "Felsenlabyrinth",
+      "attributs": {
+        "time_of_day": "afternoon",
+        "weather": "clear",
+        "light_type": "natural",
+        "contrast": "low",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "binnenalster": {
+      "nom": "Binnenalster",
+      "attributs": {
+        "time_of_day": "afternoon",
+        "weather": "overcast",
+        "light_type": "natural",
+        "contrast": "low",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "hausdorf_meadow": {
+      "nom": "Hausdorf Meadow",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "overcast",
+        "light_type": "natural",
+        "contrast": "low",
+        "season": "autumn",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "urban_alley_01": {
+      "nom": "Urban Alley 01",
+      "attributs": {
+        "time_of_day": "morning",
+        "weather": "clear",
+        "light_type": "natural",
+        "contrast": "medium",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "old_tree_in_city_park": {
+      "nom": "Old Tree in City Park",
+      "attributs": {
+        "time_of_day": "afternoon",
+        "weather": "clear",
+        "light_type": "natural",
+        "contrast": "low",
+        "season": "autumn",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "rural_graffiti_tower": {
+      "nom": "Rural Graffiti Tower",
+      "attributs": {
+        "time_of_day": "afternoon",
+        "weather": "overcast",
+        "light_type": "natural",
+        "contrast": "low",
+        "season": "winter",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "pine_picnic": {
+      "nom": "Pine Picnic",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "overcast",
+        "light_type": "natural",
+        "contrast": "low",
+        "season": "spring",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "tiber_1": {
+      "nom": "Tiber 1",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "clear",
+        "light_type": "natural",
+        "contrast": "low",
+        "season": "autumn",
+        "backplates": true,
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "pretville_street": {
+      "nom": "Pretville Street",
+      "attributs": {
+        "time_of_day": "afternoon",
+        "weather": "partly_cloudy",
+        "light_type": "natural",
+        "contrast": "high",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "urban_street_04": {
+      "nom": "Urban Street 04",
+      "attributs": {
+        "time_of_day": "afternoon",
+        "weather": "partly_cloudy",
+        "light_type": "natural",
+        "contrast": "high",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "abandoned_waterworks": {
+      "nom": "Abandoned Waterworks",
+      "attributs": {
+        "time_of_day": "afternoon",
+        "weather": "overcast",
+        "light_type": "natural",
+        "contrast": "low",
+        "backplates": true,
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "monkstown_castle": {
+      "nom": "Monkstown Castle",
+      "attributs": {
+        "time_of_day": "afternoon",
+        "weather": "partly_cloudy",
+        "light_type": "natural",
+        "contrast": "low",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "gamrig": {
+      "nom": "Gamrig",
+      "attributs": {
+        "time_of_day": "afternoon",
+        "weather": "partly_cloudy",
+        "light_type": "natural",
+        "contrast": "high",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "autumn_hockey": {
+      "nom": "Autumn Hockey",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "overcast",
+        "light_type": "natural",
+        "contrast": "low",
+        "season": "autumn",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "muddy_autumn_forest": {
+      "nom": "Muddy Autumn Forest",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "overcast",
+        "light_type": "natural",
+        "contrast": "low",
+        "season": "autumn",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "park_music_stage": {
+      "nom": "Park Music Stage",
+      "attributs": {
+        "time_of_day": "afternoon",
+        "weather": "partly_cloudy",
+        "light_type": "natural",
+        "contrast": "high",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "garden_nook": {
+      "nom": "Garden Nook",
+      "attributs": {
+        "time_of_day": "afternoon",
+        "weather": "partly_cloudy",
+        "light_type": "natural",
+        "contrast": "high",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "phalzer_forest_01": {
+      "nom": "Pfälzer Forest 01",
+      "attributs": {
+        "time_of_day": "afternoon",
+        "weather": "clear",
+        "light_type": "natural",
+        "contrast": "low",
+        "season": "spring",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "german_town_street": {
+      "nom": "German Town Street",
+      "attributs": {
+        "time_of_day": "afternoon",
+        "weather": "partly_cloudy",
+        "light_type": "natural",
+        "contrast": "high",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "tree_lined_driveway": {
+      "nom": "Tree Lined Driveway",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "partly_cloudy",
+        "light_type": "natural",
+        "contrast": "high",
+        "season": "summer",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "tiber_island": {
+      "nom": "Tiber Island",
+      "attributs": {
+        "time_of_day": "morning",
+        "weather": "partly_cloudy",
+        "light_type": "natural",
+        "contrast": "high",
+        "backplates": true,
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "quadrangle_cloudy": {
+      "nom": "Quadrangle Cloudy",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "partly_cloudy",
+        "light_type": "natural",
+        "contrast": "low",
+        "season": "autumn",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "quarry_cloudy": {
+      "nom": "Quarry Cloudy",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "partly_cloudy",
+        "light_type": "natural",
+        "contrast": "low",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "xiequ_yuan": {
+      "nom": "Xiequ Yuan",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "clear",
+        "light_type": "natural",
+        "contrast": "high",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "beach_cloudy_bridge": {
+      "nom": "Beach Cloudy Bridge",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "overcast",
+        "light_type": "natural",
+        "contrast": "low",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "red_church": {
+      "nom": "Red Church",
+      "attributs": {
+        "time_of_day": "afternoon",
+        "weather": "clear",
+        "light_type": "natural",
+        "contrast": "high",
+        "season": "autumn",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "autumn_crossing": {
+      "nom": "Autumn Crossing",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "overcast",
+        "light_type": "natural",
+        "contrast": "low",
+        "season": "autumn",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "skukuza_golf": {
+      "nom": "Skukuza Golf",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "clear",
+        "light_type": "natural",
+        "contrast": "low",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "tiber_2": {
+      "nom": "Tiber 2",
+      "attributs": {
+        "time_of_day": "morning",
+        "weather": "partly_cloudy",
+        "light_type": "natural",
+        "contrast": "medium",
+        "season": "autumn",
+        "backplates": true,
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "victoria_curve_02": {
+      "nom": "Victoria Curve 02",
+      "attributs": {
+        "time_of_day": "morning",
+        "weather": "partly_cloudy",
+        "light_type": "natural",
+        "contrast": "medium",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "derelict_underpass": {
+      "nom": "Derelict Underpass",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "clear",
+        "light_type": "natural",
+        "contrast": "low",
+        "backplates": true,
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "whipple_creek_regional_park_04": {
+      "nom": "Whipple Creek Regional Park 04",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "overcast",
+        "light_type": "natural",
+        "contrast": "medium",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "autumn_forest_03": {
+      "nom": "Autumn Forest 03",
+      "attributs": {
+        "time_of_day": "afternoon",
+        "weather": "overcast",
+        "light_type": "natural",
+        "contrast": "low",
+        "season": "autumn",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "whipple_creek_gazebo": {
+      "nom": "Whipple Creek Gazebo",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "clear",
+        "light_type": "natural",
+        "contrast": "high",
+        "season": "summer",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "dresden_square": {
+      "nom": "Dresden Square",
+      "attributs": {
+        "time_of_day": "morning",
+        "weather": "partly_cloudy",
+        "light_type": "natural",
+        "contrast": "low",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "furstenstein": {
+      "nom": "Furstenstein",
+      "attributs": {
+        "time_of_day": "afternoon",
+        "weather": "partly_cloudy",
+        "light_type": "natural",
+        "contrast": "high",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "missile_launch_facility_03": {
+      "nom": "Missile Launch Facility 03",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "overcast",
+        "light_type": "natural",
+        "contrast": "low",
+        "season": "autumn",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "victoria_curve_01": {
+      "nom": "Victoria Curve 01",
+      "attributs": {
+        "time_of_day": "morning",
+        "weather": "partly_cloudy",
+        "light_type": "natural",
+        "contrast": "medium",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "zavelstein": {
+      "nom": "Zavelstein",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "overcast",
+        "light_type": "natural",
+        "contrast": "low",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "snowy_forest_path_01": {
+      "nom": "Snowy Forest Path 01",
+      "attributs": {
+        "time_of_day": "afternoon",
+        "weather": "clear",
+        "light_type": "natural",
+        "contrast": "low",
+        "season": "winter",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "snowy_hillside_02": {
+      "nom": "Snowy Hillside 02",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "overcast",
+        "light_type": "natural",
+        "contrast": "low",
+        "season": "winter",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "urban_street_01": {
+      "nom": "Urban Street 01",
+      "attributs": {
+        "time_of_day": "morning",
+        "weather": "overcast",
+        "light_type": "natural",
+        "contrast": "low",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "green_sanctuary": {
+      "nom": "Green Sanctuary",
+      "attributs": {
+        "time_of_day": "morning",
+        "weather": "clear",
+        "light_type": "natural",
+        "contrast": "low",
+        "season": "summer",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "pergola_walkway": {
+      "nom": "Pergola Walkway",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "clear",
+        "light_type": "natural",
+        "contrast": "low",
+        "season": "summer",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "xanderklinge": {
+      "nom": "Xanderklinge",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "overcast",
+        "light_type": "natural",
+        "contrast": "low",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "abandoned_church": {
+      "nom": "Abandoned Church",
+      "attributs": {
+        "time_of_day": "afternoon",
+        "weather": "partly_cloudy",
+        "light_type": "natural",
+        "contrast": "low",
+        "season": "autumn",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "red_wall": {
+      "nom": "Red Wall",
+      "attributs": {
+        "time_of_day": "morning",
+        "weather": "clear",
+        "light_type": "natural",
+        "contrast": "medium",
+        "season": "autumn",
+        "backplates": true,
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "waterbuck_trail": {
+      "nom": "Waterbuck Trail",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "overcast",
+        "light_type": "natural",
+        "contrast": "low",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "autumn_forest_02": {
+      "nom": "Autumn Forest 02",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "overcast",
+        "light_type": "natural",
+        "contrast": "low",
+        "season": "autumn",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "eilenriede_labyrinth": {
+      "nom": "Eilenriede Labyrinth",
+      "attributs": {
+        "time_of_day": "afternoon",
+        "weather": "overcast",
+        "light_type": "natural",
+        "contrast": "low",
+        "season": "autumn",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "wooden_motel": {
+      "nom": "Wooden Motel",
+      "attributs": {
+        "time_of_day": "morning",
+        "weather": "clear",
+        "light_type": "natural",
+        "contrast": "high",
+        "backplates": true,
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "lush_dirt_path": {
+      "nom": "Lush Dirt Path",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "partly_cloudy",
+        "light_type": "natural",
+        "contrast": "medium",
+        "season": "summer",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "meadow_2": {
+      "nom": "Meadow 2",
+      "attributs": {
+        "time_of_day": "morning",
+        "weather": "partly_cloudy",
+        "light_type": "natural",
+        "contrast": "high",
+        "season": "summer",
+        "backplates": true,
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "moulton_falls_train_tunnel_east": {
+      "nom": "Moulton Falls Train Tunnel East",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "clear",
+        "light_type": "natural",
+        "contrast": "high",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "cobblestone_parish_road": {
+      "nom": "Cobblestone Parish Road",
+      "attributs": {
+        "time_of_day": "afternoon",
+        "weather": "overcast",
+        "light_type": "natural",
+        "contrast": "low",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "residential_garden": {
+      "nom": "Residential Garden",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "overcast",
+        "light_type": "natural",
+        "contrast": "low",
+        "backplates": true,
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "old_quarry_gerlingen": {
+      "nom": "Old Quarry Gerlingen",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "overcast",
+        "light_type": "natural",
+        "contrast": "low",
+        "season": "autumn",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "stone_alley_03": {
+      "nom": "Stone Alley 03",
+      "attributs": {
+        "time_of_day": "afternoon",
+        "weather": "clear",
+        "light_type": "natural",
+        "contrast": "medium",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "forest_slope": {
+      "nom": "Forest Slope",
+      "attributs": {
+        "time_of_day": "morning",
+        "weather": "clear",
+        "light_type": "natural",
+        "contrast": "low",
+        "season": "summer",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "rainforest_trail": {
+      "nom": "Rainforest Trail",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "overcast",
+        "light_type": "natural",
+        "contrast": "low",
+        "season": "summer",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "venetian_crossroads": {
+      "nom": "Venetian Crossroads",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "clear",
+        "light_type": "natural",
+        "contrast": "high",
+        "backplates": true,
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "stone_alley_02": {
+      "nom": "Stone Alley 02",
+      "attributs": {
+        "time_of_day": "morning",
+        "weather": "clear",
+        "light_type": "natural",
+        "contrast": "medium",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "san_giuseppe_bridge": {
+      "nom": "San Giuseppe Bridge",
+      "attributs": {
+        "time_of_day": "morning",
+        "weather": "clear",
+        "light_type": "natural",
+        "contrast": "high",
+        "backplates": true,
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "overcast_industrial_courtyard": {
+      "nom": "Overcast Industrial Courtyard",
+      "attributs": {
+        "time_of_day": "afternoon",
+        "weather": "overcast",
+        "light_type": "natural",
+        "contrast": "low",
+        "environment": "outdoor",
+        "sky_view": "obstructed"
+      }
+    },
+    "kloppenheim_03": {
+      "nom": "Kloppenheim 03",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "partly_cloudy",
+        "light_type": "natural",
+        "contrast": "medium",
+        "environment": "outdoor",
+        "sky_view": "open"
+      }
+    },
+    "suburban_field_01": {
+      "nom": "Suburban Field 01",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "overcast",
+        "light_type": "natural",
+        "contrast": "low",
+        "environment": "outdoor",
+        "sky_view": "open"
+      }
+    },
+    "fouriesburg_mountain_midday": {
+      "nom": "Fouriesburg Mountain Midday",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "partly_cloudy",
+        "light_type": "natural",
+        "contrast": "high",
+        "environment": "outdoor",
+        "sky_view": "open"
+      }
+    },
+    "nowhere_road": {
+      "nom": "Nowhere Road",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "clear",
+        "light_type": "natural",
+        "contrast": "high",
+        "backplates": true,
+        "environment": "outdoor",
+        "sky_view": "open"
+      }
+    },
+    "qwantani_morning": {
+      "nom": "Qwantani Morning",
+      "attributs": {
+        "time_of_day": "morning",
+        "weather": "clear",
+        "light_type": "natural",
+        "contrast": "high",
+        "season": "summer",
+        "environment": "outdoor",
+        "sky_view": "open"
+      }
+    },
+    "yellow_field": {
+      "nom": "Yellow Field",
+      "attributs": {
+        "time_of_day": "morning",
+        "weather": "partly_cloudy",
+        "light_type": "natural",
+        "contrast": "high",
+        "environment": "outdoor",
+        "sky_view": "open"
+      }
+    },
+    "snowy_field": {
+      "nom": "Snowy Field",
+      "attributs": {
+        "time_of_day": "afternoon",
+        "weather": "partly_cloudy",
+        "light_type": "natural",
+        "contrast": "high",
+        "season": "winter",
+        "environment": "outdoor",
+        "sky_view": "open"
+      }
+    },
+    "cedar_bridge": {
+      "nom": "Cedar Bridge",
+      "attributs": {
+        "time_of_day": "afternoon",
+        "weather": "partly_cloudy",
+        "light_type": "natural",
+        "contrast": "low",
+        "environment": "outdoor",
+        "sky_view": "open"
+      }
+    },
+    "sunny_rose_garden": {
+      "nom": "Sunny Rose Garden",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "partly_cloudy",
+        "light_type": "natural",
+        "contrast": "high",
+        "environment": "outdoor",
+        "sky_view": "open"
+      }
+    },
+    "abandoned_tank_farm_03": {
+      "nom": "Abandoned Tank Farm 03",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "partly_cloudy",
+        "light_type": "natural",
+        "contrast": "high",
+        "backplates": true,
+        "environment": "outdoor",
+        "sky_view": "open"
+      }
+    },
+    "horn-koppe_spring": {
+      "nom": "Horn-koppe Spring",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "partly_cloudy",
+        "light_type": "natural",
+        "contrast": "high",
+        "season": "summer",
+        "environment": "outdoor",
+        "sky_view": "open"
+      }
+    },
+    "sundowner_overlook": {
+      "nom": "Sundowner Overlook",
+      "attributs": {
+        "time_of_day": "afternoon",
+        "weather": "clear",
+        "light_type": "natural",
+        "contrast": "high",
+        "environment": "outdoor",
+        "sky_view": "open"
+      }
+    },
+    "roofless_ruins": {
+      "nom": "Roofless Ruins",
+      "attributs": {
+        "time_of_day": "morning",
+        "weather": "clear",
+        "light_type": "natural",
+        "contrast": "low",
+        "backplates": true,
+        "environment": "outdoor",
+        "sky_view": "open"
+      }
+    },
+    "abandoned_hopper_terminal_03": {
+      "nom": "Abandoned Hopper Terminal 03",
+      "attributs": {
+        "time_of_day": "morning",
+        "weather": "partly_cloudy",
+        "light_type": "natural",
+        "contrast": "medium",
+        "season": "winter",
+        "backplates": true,
+        "environment": "outdoor",
+        "sky_view": "open"
+      }
+    },
+    "waterkloof_farm": {
+      "nom": "Waterkloof Farm",
+      "attributs": {
+        "time_of_day": "afternoon",
+        "weather": "partly_cloudy",
+        "light_type": "natural",
+        "contrast": "high",
+        "season": "winter",
+        "environment": "outdoor",
+        "sky_view": "open"
+      }
+    },
+    "hochsal_field": {
+      "nom": "Hochsal Field",
+      "attributs": {
+        "time_of_day": "afternoon",
+        "weather": "clear",
+        "light_type": "natural",
+        "contrast": "high",
+        "season": "spring",
+        "environment": "outdoor",
+        "sky_view": "open"
+      }
+    },
+    "suburban_garden": {
+      "nom": "Suburban Garden",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "clear",
+        "light_type": "natural",
+        "contrast": "high",
+        "environment": "outdoor",
+        "sky_view": "open"
+      }
+    },
+    "air_museum_playground": {
+      "nom": "Air Museum Playground",
+      "attributs": {
+        "time_of_day": "afternoon",
+        "weather": "partly_cloudy",
+        "light_type": "natural",
+        "contrast": "high",
+        "backplates": true,
+        "environment": "outdoor",
+        "sky_view": "open"
+      }
+    },
+    "fouriesburg_mountain_cloudy": {
+      "nom": "Fouriesburg Mountain Cloudy",
+      "attributs": {
+        "time_of_day": "afternoon",
+        "weather": "overcast",
+        "light_type": "natural",
+        "contrast": "low",
+        "environment": "outdoor",
+        "sky_view": "open"
+      }
+    },
+    "stadium_exterior": {
+      "nom": "Stadium Exterior",
+      "attributs": {
+        "time_of_day": "afternoon",
+        "weather": "overcast",
+        "light_type": "natural",
+        "contrast": "low",
+        "environment": "outdoor",
+        "sky_view": "open"
+      }
+    },
+    "blue_lagoon": {
+      "nom": "Blue Lagoon",
+      "attributs": {
+        "time_of_day": "afternoon",
+        "weather": "partly_cloudy",
+        "light_type": "natural",
+        "contrast": "high",
+        "backplates": true,
+        "environment": "outdoor",
+        "sky_view": "open"
+      }
+    },
+    "hilltop_construction": {
+      "nom": "Hilltop Construction",
+      "attributs": {
+        "time_of_day": "midday",
+        "weather": "clear",
+        "light_type": "natural",
+        "contrast": "high",
+        "season": "summer",
         "environment": "outdoor",
         "sky_view": "open"
       }

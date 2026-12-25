@@ -1,11 +1,14 @@
 {
   "modele": "360jepa_p",
+  "sonde": "c6d0c290cc",
   "couverture_visee": 0.9,
-  "facteur": 0.17173171474768892,
-  "couverture_test": 0.9041666666666667,
-  "marge_mediane_test_points": 2.901612407787568,
-  "ecart_moyen_test_points": 1.898541003560245,
-  "biais_test_points": 0.39532356799439416,
+  "facteur": 0.23433043070491563,
+  "couverture_test": 0.95625,
+  "couverture_test_avec_obstacles": 0.942090395480226,
+  "marge_mediane_test_points": 3.4206465128922217,
+  "marge_mediane_test_avec_obstacles_points": 4.498414937664823,
+  "ecart_moyen_test_points": 2.0778947472083034,
+  "biais_test_points": -0.04640163355189989,
   "nb_panoramas_calibration": 60,
-  "nb_panoramas_test": 30
+  "nb_panoramas_test": 120
 }

@@ -103,7 +103,7 @@ def installer():
             if code == 0:
                 code = lancer(pip + [ROCM + f for f in ROCM_TORCH])
         else:
-            code = lancer(pip + ["torch", "torchvision", "--index-url", "https://download.pytorch.org/whl/cpu"])
+            code = lancer(pip + ["torch==2.16.0", "torchvision", "--index-url", "https://download.pytorch.org/whl/cpu"])
         if code != 0:
             noter("installation", "echec", message="installation de PyTorch impossible")
             sys.exit(1)

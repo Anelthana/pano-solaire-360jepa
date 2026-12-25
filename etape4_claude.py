@@ -18,9 +18,10 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import cv2
+import numpy as np
 
-from commun import (DONNEES, RACINE, RESULTATS, VERSIONS, charger_test, ecrire_json, energie_directe,
-                    heures_soleil, lire_json, points_soleil)
+from commun import (DONNEES, RACINE, RESULTATS, VERSIONS, charger_test, ecrire_image, ecrire_json, empreinte,
+                    energie_directe, heures_soleil, lire_json, points_soleil)
 
 COULEURS = {"ete": (0, 220, 255), "equinoxe": (0, 140, 255), "hiver": (255, 230, 0)}  # BGR
 SYSTEME = ("You are a careful image analyst. Use the Read tool to open the image files you are given. "
@@ -51,7 +52,7 @@ def annoter(img, pts, chemin):
         tx, ty = min(w - 40, x + r + 3), max(16, y - r - 3)
         cv2.putText(out, txt, (tx, ty), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 4, cv2.LINE_AA)
         cv2.putText(out, txt, (tx, ty), cv2.FONT_HERSHEY_SIMPLEX, 0.6, c, 1, cv2.LINE_AA)
-    cv2.imwrite(str(chemin), out, [cv2.IMWRITE_JPEG_QUALITY, 92])
+    ecrire_image(chemin, out, 92)
 
 
 def extraire_json(texte):
@@ -88,6 +89,11 @@ def appeler_claude(exe, brute, annotee, n, modele, systeme_court):
             "modeles": list((sortie.get("modelUsage") or {}).keys())}
 
 
+def question(pts, modele):
+    """Identifie une question posée : une réponse gardée sur le disque ne sert que si modèle et points n'ont pas changé."""
+    return {"modele_demande": modele, "points": empreinte(np.round([(p["u"], p["v"]) for p in pts], 3))}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--modele", default=None, help="ex. opus, sonnet, haiku (défaut : celui de ton compte)")
@@ -120,20 +126,20 @@ def main():
             pts = points_soleil(tests[aid], version, ref, 1.0)
             brute = dossier / f"{aid}__{version}.jpg"
             annotee = dossier / f"{aid}__{version}_annote.jpg"
-            cv2.imwrite(str(brute), img, [cv2.IMWRITE_JPEG_QUALITY, 92])
+            ecrire_image(brute, img, 92)
             annoter(img, pts, annotee)
             taches.append((aid, version, pts, brute, annotee))
 
     def traiter(t):
         aid, version, pts, brute, annotee = t
         cache = dossier / f"{aid}__{version}.json"
-        prec = lire_json(cache)
-        if prec and prec.get("ok"):
+        posee, prec = question(pts, a.modele), lire_json(cache, {})
+        if prec.get("ok") and all(prec.get(k) == v for k, v in posee.items()):
             return aid, version, pts, prec
         res = appeler_claude(exe, str(brute), str(annotee), len(pts), a.modele, not a.prompt_systeme_complet)
         if not res["ok"] and not a.prompt_systeme_complet and "system" in str(res.get("erreur", "")).lower():
             res = appeler_claude(exe, str(brute), str(annotee), len(pts), a.modele, False)
-        ecrire_json(cache, res)
+        ecrire_json(cache, {**posee, **res})
         return aid, version, pts, res
 
     par_image = []

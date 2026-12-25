@@ -1,4 +1,5 @@
 """Fonctions partagées : chemins, géométrie des panoramas, course du soleil, modèles."""
+import hashlib
 import json
 import math
 import os
@@ -24,6 +25,37 @@ LATITUDE_PARIS = 48.85
 JOURS = {"ete": 172, "equinoxe": 79, "hiver": 355}  # 21 juin, 20 mars, 21 décembre
 
 
+def lire_image(chemin, mode=cv2.IMREAD_COLOR):
+    """Comme cv2.imread, mais accepte les chemins accentués sous Windows. ValueError si le fichier est inutilisable."""
+    try:
+        octets = np.fromfile(chemin, np.uint8)
+        img = cv2.imdecode(octets, mode) if octets.size else None
+    except (OSError, cv2.error) as e:  # fichier absent, ou image trop grande pour OpenCV
+        raise ValueError(f"Photo illisible : {e}") from None
+    if img is None:
+        raise ValueError(f"Ce fichier n'est pas une image lisible : {chemin}")
+    return img
+
+
+def _ecrire(chemin, octets):
+    """Écrit sous un nom provisoire, puis renomme : un arrêt en cours d'écriture ne laisse pas de fichier coupé."""
+    chemin = Path(chemin)
+    provisoire = chemin.with_name(chemin.name + ".tmp")
+    provisoire.write_bytes(octets)
+    os.replace(provisoire, chemin)
+
+
+def ecrire_image(chemin, img, qualite=None):
+    """Comme cv2.imwrite, mais accepte les chemins accentués sous Windows. qualite : de 0 à 100, pour un JPEG."""
+    reglages = [] if qualite is None else [cv2.IMWRITE_JPEG_QUALITY, qualite]
+    _ecrire(chemin, cv2.imencode(Path(chemin).suffix, img, reglages)[1].tobytes())
+
+
+def lire_masque(chemin):
+    """Masque de ciel enregistré en niveaux de gris, ramené entre 0 et 1."""
+    return lire_image(chemin, cv2.IMREAD_GRAYSCALE).astype(np.float32) / 255
+
+
 def lire_json(p, defaut=None):
     p = Path(p)
     if not p.exists():
@@ -32,7 +64,19 @@ def lire_json(p, defaut=None):
 
 
 def ecrire_json(p, obj):
-    Path(p).write_text(json.dumps(obj, indent=2, ensure_ascii=False), encoding="utf-8")
+    _ecrire(p, json.dumps(obj, indent=2, ensure_ascii=False).encode())
+
+
+def empreinte(*tableaux):
+    """Nom court tiré du contenu : un cache rangé sous ce nom n'est plus réutilisé dès qu'un des tableaux change."""
+    h = hashlib.sha1()
+    for t in tableaux:
+        h.update(np.ascontiguousarray(t).tobytes())
+    return h.hexdigest()[:10]
+
+
+def empreinte_sonde(sonde):
+    return empreinte(*(sonde[k] for k in sorted(sonde.files)))
 
 
 # ---------------------------------------------------------------------------
@@ -157,12 +201,8 @@ VERSIONS = ("droite", "incline")
 def charger_test(aid, version):
     """Image BGR et masque de ciel (0..1) d'un panorama de test, dans sa version droite ou inclinée."""
     if version == "droite":
-        img = cv2.imread(str(PANOS / f"{aid}.jpg"))
-        m = cv2.imread(str(MASQUES / f"{aid}.png"), cv2.IMREAD_GRAYSCALE)
-    else:
-        img = cv2.imread(str(TESTS / f"{aid}__incline.jpg"))
-        m = cv2.imread(str(TESTS / f"{aid}__incline_masque.png"), cv2.IMREAD_GRAYSCALE)
-    return img, m.astype(np.float32) / 255
+        return lire_image(PANOS / f"{aid}.jpg"), lire_masque(MASQUES / f"{aid}.png")
+    return lire_image(TESTS / f"{aid}__incline.jpg"), lire_masque(TESTS / f"{aid}__incline_masque.png")
 
 
 def points_soleil(info, version, masque_gt, pas_h):

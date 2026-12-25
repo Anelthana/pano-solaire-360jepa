@@ -38,6 +38,13 @@ def scores(par_image, version):
     return out
 
 
+def memes_points(a, b):
+    """Vrai si chaque image de `a` a aussi été analysée dans `b`, avec les mêmes points soleil et la même référence."""
+    def points(par_image):
+        return {(x["id"], x["version"]): [(p["id"], p["ref"], p["ambigu"]) for p in x["points"]] for x in par_image}
+    return points(a).items() <= points(b).items()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--prix-kwh", type=float, default=0.20, help="prix de l'électricité en €/kWh (à ajuster)")
@@ -49,14 +56,17 @@ def main():
     # Comparaison sur les mêmes images : si Claude n'a traité qu'une partie du jeu de test,
     # les scores de tous les concurrents sont calculés sur cette partie.
     c = lire_json(RESULTATS / "claude.json")
+    visions = {nom: lire_json(RESULTATS / f"vision_{nom}.json") for nom in ("360jepa_p", "360jepa_c", "dinov3")}
+    if c and not all(memes_points(c["par_image"], v["par_image"]) for v in visions.values() if v):
+        print("Claude est laissé hors du tableau : ses résultats portent sur un autre jeu de test. Relance l'étape 4.\n")
+        c = None
     communs = {(x["id"], x["version"]) for x in c["par_image"] if x.get("ok")} if c else None
 
     def filtrer(par_image):
         return [x for x in par_image if communs is None or (x["id"], x["version"]) in communs]
 
     lignes = []
-    for nom in ("360jepa_p", "360jepa_c", "dinov3"):
-        v = lire_json(RESULTATS / f"vision_{nom}.json")
+    for nom, v in visions.items():
         if not v:
             continue
         v["par_image"] = filtrer(v["par_image"])

@@ -11,6 +11,7 @@ Exemple :
       --azimut-centre 180 --lat 48.85 --lon 2.35
 """
 import argparse
+import http.client
 import json
 import sys
 import time
@@ -21,6 +22,8 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+
+from commun import lire_image
 
 API = "https://re.jrc.ec.europa.eu/api/v5_3/PVcalc"
 N_DIRECTIONS = 48
@@ -70,7 +73,7 @@ def interroger(url, essais=3, pause_s=2):
             if e.code < 500 and e.code != 429:  # demande refusée : inutile d'insister
                 raise PvgisIndisponible(f"PVGIS a refusé la demande : {e.read().decode(errors='replace')[:300]}") from e
             erreur = e
-        except OSError as e:
+        except (OSError, http.client.HTTPException, ValueError) as e:  # coupure, réponse incomplète
             erreur = e
         if essai < essais - 1:
             time.sleep(pause_s * 2 ** essai)
@@ -137,11 +140,15 @@ def main():
     ap.add_argument("--kwc", type=float, default=1.0, help="puissance crête installée")
     ap.add_argument("--inclinaison", type=float, default=30)
     ap.add_argument("--orientation", type=float, default=0, help="convention PVGIS : 0 = sud, 90 = ouest, -90 = est")
-    ap.add_argument("--perte", type=float, default=14, help="pertes du système (%)")
+    ap.add_argument("--perte", type=float, default=14, help="pertes du système (%%)")
     ap.add_argument("--sortie", default="resultats/horizon")
     a = ap.parse_args()
 
-    masque = cv2.imread(a.masque, cv2.IMREAD_GRAYSCALE).astype(np.float32) / 255
+    try:
+        masque = lire_image(a.masque, cv2.IMREAD_GRAYSCALE).astype(np.float32) / 255
+        pano = lire_image(a.pano) if a.pano else None
+    except ValueError as e:
+        sys.exit(str(e))
     hauteurs = profil_horizon(masque, a.azimut_centre)
     res = {k: pvgis(a.lat, a.lon, a.kwc, a.inclinaison, a.orientation, a.perte, h)
            for k, h in (("aucun", "aucun"), ("relief", "relief"), ("photo", hauteurs))}
@@ -158,7 +165,6 @@ def main():
              "perte_obstacles_proches_pct": 100 * (1 - res["photo"]["kwh_an"] / res["relief"]["kwh_an"]),
              "kwh_mois": {k: v["kwh_mois"] for k, v in res.items()}}
     (sortie / f"{nom}_bilan.json").write_text(json.dumps(bilan, indent=2, ensure_ascii=False), encoding="utf-8")
-    pano = cv2.imread(a.pano) if a.pano else None
     figure(pano, hauteurs, a.azimut_centre, res, sortie / f"{nom}_production.png")
     print(f"{nom} : {res['aucun']['kwh_an']:.0f} kWh/an sans horizon, {res['relief']['kwh_an']:.0f} avec le relief, "
           f"{res['photo']['kwh_an']:.0f} avec l'horizon de la photo "
