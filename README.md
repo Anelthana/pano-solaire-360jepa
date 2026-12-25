@@ -252,9 +252,12 @@ Chaque choix a été fait par validation croisée sur les 60 panoramas d'entraî
 
 ## Sources et licences
 
+Le code de ce dépôt est sous [licence MIT](LICENSE). Les modèles, les photos et les données gardent leur propre licence :
+
 - Panoramas : [Poly Haven](https://polyhaven.com), CC0.
-- [360-JEPA](https://huggingface.co/Sofilyzia/360-JEPA) et DINOv3 : licence DINOv3 de Meta.
-- SegFormer : licence NVIDIA, réservée à un usage non commercial.
+- [360-JEPA](https://huggingface.co/Sydelora/360-JEPA) et DINOv3 : licence DINOv3 de Meta.
+- SegFormer : licence NVIDIA, réservée à un usage non commercial. Ses masques ont servi à entraîner les sondes qui
+  repèrent le ciel.
 - [PVGIS](https://re.jrc.ec.europa.eu/pvg_tools/fr/) : Commission européenne, Centre commun de recherche.
 - Météo : [Open-Meteo](https://open-meteo.com), données CC BY 4.0, accès gratuit réservé à un usage non commercial.
   Sources : SARAH-3 (EUMETSAT CM SAF) et ERA5 (Copernicus).

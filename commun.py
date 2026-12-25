@@ -297,7 +297,7 @@ def telecharger_checkpoint(nom):
     if local.exists():  # pas d'appel réseau si les poids sont déjà là
         return str(local)
     from huggingface_hub import hf_hub_download
-    return hf_hub_download("Sofilyzia/360-JEPA", CHECKPOINTS[nom], local_dir=str(POIDS))
+    return hf_hub_download("Sydelora/360-JEPA", CHECKPOINTS[nom], local_dir=str(POIDS))
 
 
 def _adapter_cles(sd, cibles):
