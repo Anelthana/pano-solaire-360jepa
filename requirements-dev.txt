@@ -1,2 +1,2 @@
-# Tests : pip install -r requirements-dev.txt, puis python -m pytest
+# Tests : python -m pip install -r requirements-dev.txt, puis python -m pytest
 pytest==9.2.0

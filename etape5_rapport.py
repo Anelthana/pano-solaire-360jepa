@@ -57,6 +57,9 @@ def main():
     # les scores de tous les concurrents sont calculés sur cette partie.
     c = lire_json(RESULTATS / "claude.json")
     visions = {nom: lire_json(RESULTATS / f"vision_{nom}.json") for nom in ("360jepa_p", "360jepa_c", "dinov3")}
+    if c and not any(x.get("ok") for x in c["par_image"]):
+        print("Claude est laissé hors du tableau : il n'a donné aucune réponse exploitable. Relance l'étape 4.\n")
+        c = None
     if c and not all(memes_points(c["par_image"], v["par_image"]) for v in visions.values() if v):
         print("Claude est laissé hors du tableau : ses résultats portent sur un autre jeu de test. Relance l'étape 4.\n")
         c = None

@@ -35,7 +35,9 @@ points soleil sur photo droite et 98,4 % sur photo inclinée (intervalles à 95 
 360-JEPA-C fait jeu égal (98,4 % dans les deux cas). Détail :
 [`resultats/test_etendu.json`](resultats/test_etendu.json).
 
-- **Points soleil** : part des positions du soleil correctement classées « visible » ou « caché ».
+- **Points soleil** : part des positions du soleil correctement classées « visible » ou « caché », sans compter les 5 %
+  qui tombent sur un contour flou de la référence. Les compter retire 1 à 2 points à chaque méthode, sans changer le
+  classement.
 - **Incliné** : la même photo tournée de 30 à 60°, comme si l'appareil avait été tenu de travers.
 - **Coût** : électricité pour 360-JEPA, estimée au maximum de puissance de la carte graphique ; tarif API
   équivalent pour Claude.
@@ -46,7 +48,7 @@ points soleil sur photo droite et 98,4 % sur photo inclinée (intervalles à 95 
 
 1. **Données** : 90 panoramas extérieurs libres de droits (Poly Haven), 60 pour l'entraînement, 30 pour le test.
    90 autres servent au contrôle élargi.
-2. **Référence** : masque de ciel obtenu avec SegFormer sur 20 vues non déformées par panorama.
+2. **Référence** : masque de ciel obtenu avec SegFormer-B2 sur 20 vues non déformées par panorama.
 3. **360-JEPA** : encodeur ViT-L gelé, plus une sonde linéaire de 1 025 paramètres (ciel ou obstacle)
    entraînée sur des photos droites et inclinées. Un filtre guidé recale ensuite le contour sur l'image.
 4. **Claude** : reçoit la photo avec les positions du soleil numérotées et classe chacune.
@@ -84,7 +86,8 @@ rapport à l'horizon. La photo est alors redressée. Une petite inclinaison lue 
 n'est corrigée qu'en partie, la moitié pour 3°, presque tout au-delà de 10°. L'inclinaison enregistrée par l'appareil,
 plus précise, sert si l'image la confirme.
 
-Écart moyen avec la référence sur les 120 panoramas de test, en points de perte annuelle, sans l'aide de l'appareil :
+Écart moyen avec la référence sur les 120 panoramas de test, en points de perte annuelle, sans l'aide de l'appareil et
+avec une direction supposée exacte :
 
 | Photo | Sans redressement | Avec redressement | Référence dans l'intervalle à 90 % |
 |---|---|---|---|
@@ -96,8 +99,9 @@ plus précise, sert si l'image la confirme.
 Quand des obstacles cachent au moins 5 % de l'énergie, l'écart avec redressement va de 3,2 à 3,7 points et l'intervalle
 contient la référence dans 89 à 94 % des cas. L'erreur sur la verticale est de 1,7° en médiane et dépasse 4,6° une fois sur
 dix. Une photo droite perd donc un peu en précision : `--niveau aucun` désactive le redressement si l'appareil était sur un
-pied bien réglé. Ces chiffres sont ceux de 360-JEPA-P ; détail dans
-[`resultats/niveau_360jepa_p.json`](resultats/niveau_360jepa_p.json).
+pied bien réglé. Ces chiffres sont ceux de 360-JEPA-P ([détail](resultats/niveau_360jepa_p.json)). 360-JEPA-C lit la
+verticale aussi bien, mais son masque est un peu moins précis : 2,9 à 3,2 points d'écart avec redressement
+([détail](resultats/niveau_360jepa_c.json)).
 
 ### Production annuelle
 
@@ -130,8 +134,8 @@ La perte annuelle est donnée avec un intervalle à 90 %, qui réunit trois sour
   vus. Seuls comptent les cas où des obstacles cachent au moins 5 % de l'énergie : les photos dégagées, faciles,
   rendraient la marge trop optimiste. Plus le masque hésite sur la course du soleil, plus la marge est large ;
 - **la direction** : `--erreur-azimut`, 5° par défaut, 10° si elle vient de la boussole de l'appareil ;
-- **le niveau** : `--erreur-niveau`, 4° par défaut, ou de 2 à 10° si l'appareil a noté son inclinaison, selon son
-  accord avec l'image.
+- **le niveau** : `--erreur-niveau`, 4° par défaut, 2° avec `--niveau aucun`, ou de 2 à 10° si l'appareil a noté son
+  inclinaison, selon son accord avec l'image.
 
 Contrôle sur les 120 panoramas de test, pour l'erreur du modèle seule (panneau plein sud incliné à 30°, latitude de
 Paris) : la référence tombe dans l'intervalle dans 94 % des cas où des obstacles cachent au moins 5 % de l'énergie, avec
@@ -162,9 +166,10 @@ matériel est automatique (`--appareil` pour le forcer). Sur une carte AMD ou In
 lancement, puis tourne via DirectML.
 
 Pour refaire tout le banc d'essai, `lancer_auto.bat` crée l'environnement, choisit la version de PyTorch adaptée à la
-machine et enchaîne les étapes 1 à 5 ; l'avancement s'écrit dans `resultats/journal.txt`. Sans carte NVIDIA, il utilise un
-jeu réduit (60 panoramas d'entraînement, 30 de test) : c'est la configuration des résultats ci-dessus. Si l'environnement
-existe déjà : `powershell -ExecutionPolicy Bypass -File lancer.ps1 -Train 60 -Test 30`.
+machine et enchaîne les étapes 1 à 5 ; l'avancement s'écrit dans `resultats/journal.txt`. Si PyTorch ne peut pas utiliser
+la carte graphique, comme avec la plupart des cartes AMD et Intel, il prend le jeu réduit des résultats ci-dessus
+(60 panoramas d'entraînement, 30 de test). Sans aucune carte graphique, l'entrée passe aussi à 768x384, moins précise. Si
+l'environnement existe déjà : `powershell -ExecutionPolicy Bypass -File lancer.ps1 -Train 60 -Test 30`.
 
 | Étape | Script | Rôle |
 |---|---|---|
@@ -200,19 +205,19 @@ python etape6_horizon_pvgis.py --masque resultats/predictions/360jepa_c/cambridg
 ## Tests
 
 ```powershell
-pip install -r requirements-dev.txt
+python -m pip install -r requirements-dev.txt
 python -m pytest
 ```
 
 Les tests couvrent la géométrie, la course du soleil, la conversion du modèle, le redressement, les métadonnées, la
 production, les pannes de service et la commande complète. Ils n'ont besoin ni des poids, ni du réseau, ni d'une carte
-graphique, et tournent à chaque envoi sur GitHub. Les versions des dépendances sont figées, sauf celle de PyTorch pour
-carte NVIDIA, qui n'a pas pu être essayée.
+graphique. Ils tournent sur GitHub à chaque envoi sur `main` et à chaque pull request. Les versions des dépendances sont
+figées, sauf celle de PyTorch pour carte NVIDIA, qui n'a pas pu être essayée.
 
 ## Ce qui a fait progresser le projet
 
-Chaque choix a été fait par validation croisée sur les panoramas d'entraînement, puis vérifié une seule fois sur
-le test (360-JEPA-P).
+Chaque choix a été fait par validation croisée sur les 60 panoramas d'entraînement : ce sont les chiffres du tableau
+(360-JEPA-P). Le résultat final a ensuite été vérifié une seule fois sur le test : 93,8 % dans les deux cas.
 
 | Étape | IoU du ciel, droit | IoU du ciel, incliné |
 |---|---|---|
@@ -236,10 +241,10 @@ le test (360-JEPA-P).
   départager les méthodes.
 - L'orientation réelle des photos est inconnue : elle est tirée au hasard, à l'identique pour toutes les méthodes.
 - Les surfaces translucides (filets, serres) sont ambiguës, y compris pour la référence. Une seule photo de serre
-  fait passer l'erreur sur l'énergie de 360-JEPA-P de 3,5 % à 6,2 % sur les 30 photos inclinées.
-- Sans repère dans l'image (grotte, sous-bois fermé), la verticale lue peut être fausse de plus de 10° : c'est le cas de
-  1 à 2 % des photos de test. Le redressement a été mesuré jusqu'à 60° ; au-delà, un avertissement s'affiche, et l'analyse
-  est refusée si le centre de la photo vise presque le ciel ou le sol.
+  fait passer l'erreur sur l'énergie de 360-JEPA-P de 3,4 % à 6,2 % sur les 30 photos inclinées.
+- Sans repère dans l'image (grotte, sous-bois fermé), la verticale lue peut être fausse de plus de 10° : c'est le cas
+  d'une ou deux photos de test sur 120, selon le modèle. Le redressement a été mesuré jusqu'à 60° ; au-delà, un
+  avertissement s'affiche, et l'analyse est refusée si le centre de la photo vise presque le ciel ou le sol.
 - Quelques panoramas de test (16 sur 120, d'après leur nom) ont été pris près d'un panorama d'entraînement. Sans eux,
   la précision est la même : 98,5 % sur photo droite et 98,3 % sur photo inclinée.
 - La lecture des métadonnées suit la norme GPano, mais n'a été essayée que sur des fichiers fabriqués pour les tests.

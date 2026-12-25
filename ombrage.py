@@ -33,7 +33,7 @@ SAUT_MAX = 2.5  # saut de couleur entre les bords gauche et droit, comparé à d
 COIN_NOIR = 10  # sur 255
 ERREUR_AZIMUT, ERREUR_BOUSSOLE_APPAREIL = 5, 10  # degrés
 # Verticale lue dans l'image, sur 120 photos de test : moins de 2° d'erreur une fois sur deux, moins de 5° neuf fois sur
-# dix, plus de 10° sur 1 à 2 % des photos (scènes sans repère, comme une grotte).
+# dix, plus de 10° sur une ou deux photos (scènes sans repère, comme une grotte).
 # Une petite inclinaison lue peut donc venir d'une erreur de lecture : on corrige la moitié de 3°, presque tout au-delà
 # de 10°. Sur les photos d'entraînement, toute valeur entre 1,5 et 3 convient aussi bien.
 DOUTE_LECTURE = 3  # degrés
@@ -307,7 +307,7 @@ def main():
         sys.exit(f"Marge d'erreur non calibrée : lance d'abord python calibrer_marge.py --modele {a.modele}")
 
     sonde = np.load(SONDES / f"{a.modele}.npz")
-    if marge["sonde"] != empreinte_sonde(sonde):
+    if marge.get("sonde") != empreinte_sonde(sonde):
         print("Attention : la marge d'erreur a été calculée pour une autre sonde. Relance "
               f"python calibrer_marge.py --modele {a.modele}")
     img = lire_photo(a.photo)
@@ -380,8 +380,6 @@ def main():
 
     # En dernier : les services en ligne peuvent être lents, ou ne pas répondre
     production = estimer_production(a, ciel, horizon, s, marge["facteur"])
-    if production:
-        ecrire_json(sortie / f"{nom}_bilan.json", {**resume, "production_kwh_an": production})
     if production and "open_meteo" in production:
         p = production["open_meteo"]
         print("Production estimée : entre {:.0f} et {:.0f} kWh par an".format(*p["intervalle_90_pct"])
@@ -390,6 +388,8 @@ def main():
         p = production["pvgis"]
         print(f"Production selon PVGIS : {p['avec_obstacles']:.0f} kWh par an, contre {p['sans_obstacle']:.0f} sans "
               "les obstacles proches")
+    if production:
+        ecrire_json(sortie / f"{nom}_bilan.json", {**resume, "production_kwh_an": production})
 
 
 if __name__ == "__main__":

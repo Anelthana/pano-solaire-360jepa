@@ -179,8 +179,12 @@ def evaluer_etendu(noms, appareil, compteur, jeu, tests):
     """Évalue les sondes publiées, sans nouvel entraînement, sur les panoramas ajoutés au test."""
     bilan = lire_json(RESULTATS / "test_etendu.json", {})  # garde les modèles qui ne sont pas réévalués
     for nom in noms:
-        sonde = np.load(SONDES / f"{nom}.npz")
-        moteur = Moteur(nom, int(sonde["hauteur"]), int(sonde["couches"]), appareil)
+        sonde, depart = np.load(SONDES / f"{nom}.npz"), lire_json(RESULTATS / f"vision_{nom}.json")
+        hauteur, couches = int(sonde["hauteur"]), int(sonde["couches"])
+        if (depart["hauteur_entree"], depart["couches"]) != (hauteur, couches):
+            sys.exit(f"{nom} : le jeu de test de départ a été analysé avec d'autres réglages que ceux de la sonde "
+                     f"publiée. Relance d'abord etape3_vision.py --modeles {nom}")
+        moteur = Moteur(nom, hauteur, couches, appareil)
         ids, par_image = jeu["test_etendu"], []
         for i in range(0, len(ids), 10):  # par lots : la mémoire reste bornée
             par_image += evaluer(moteur, sonde["w"], sonde["b"], ids[i:i + 10], tests, Mesure(compteur, appareil))
@@ -188,8 +192,8 @@ def evaluer_etendu(noms, appareil, compteur, jeu, tests):
         for x in par_image:
             del x["points"]
         ecrire_json(RESULTATS / f"etendu_{nom}.json", par_image)
-        depart = lire_json(RESULTATS / f"vision_{nom}.json")["par_image"]
-        bilan[nom] = {"ajoutes": scores_confiance(par_image), "ensemble": scores_confiance(depart + par_image)}
+        bilan[nom] = {"ajoutes": scores_confiance(par_image),
+                      "ensemble": scores_confiance(depart["par_image"] + par_image)}
         for jeu_nom, r in bilan[nom].items():
             print(f"  {nom}, {jeu_nom} ({r['nb_panoramas']} panoramas) : " + ", ".join(
                 f"{k} {v['valeur']:.1f} [{v['bas']:.1f} ; {v['haut']:.1f}]" for k, v in r.items() if k != "nb_panoramas"))

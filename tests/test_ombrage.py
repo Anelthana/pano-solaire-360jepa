@@ -256,7 +256,7 @@ def test_mesure_du_redressement(monkeypatch, soleil):
     r = evaluer_niveau.resumer(lignes)
     assert r["nb_photos"] == 4 and r["couverture_intervalle"] == 1
     assert r["ecart_moyen_avec_points"] < 2 < r["ecart_moyen_sans_points"]
-    assert reglages == [(0.2, 0, ombrage.ERREUR_NIVEAU_IMAGE)] * 4  # l'intervalle jugé est celui qu'affiche ombrage.py
+    assert reglages == [(0.2, 0, ombrage.ERREUR_NIVEAU_IMAGE)] * 4  # comme ombrage.py, avec une direction exacte
 
 
 def test_inclinaison_notee_par_l_appareil(monkeypatch, tmp_path, capsys):
@@ -300,9 +300,10 @@ def test_marge_d_une_autre_sonde_signalee(monkeypatch, tmp_path, capsys):
     photo, lire = ecrire(tmp_path / "x.png", monde()), ombrage.lire_json
     bilan_de(monkeypatch, photo)
     assert "calibrer_marge.py" not in capsys.readouterr().out
-    monkeypatch.setattr(ombrage, "lire_json", lambda *a: {**lire(*a), "sonde": "ancienne"})
-    bilan_de(monkeypatch, photo)
-    assert "calibrer_marge.py --modele 360jepa_p" in capsys.readouterr().out
+    for note in ({"sonde": "ancienne"}, {}):  # {} : marge calibrée avant que la sonde n'y soit notée
+        monkeypatch.setattr(ombrage, "lire_json", lambda *a: {"facteur": lire(*a)["facteur"], **note})
+        bilan_de(monkeypatch, photo)
+        assert "calibrer_marge.py --modele 360jepa_p" in capsys.readouterr().out
 
 
 def test_erreurs_sans_trace_python(monkeypatch, tmp_path):

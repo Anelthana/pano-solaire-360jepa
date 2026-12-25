@@ -75,7 +75,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--train", type=int, default=120, help="panoramas pour entraîner la sonde")
     ap.add_argument("--test", type=int, default=60, help="panoramas pour l'évaluation")
-    ap.add_argument("--graine", type=int, default=0)
+    ap.add_argument("--graine", type=int, default=0, help="tirage du jeu de départ ; les panoramas ajoutés le suivent")
     ap.add_argument("--test-etendu", type=int, default=0,
                     help="garde le jeu existant et lui ajoute ce nombre de panoramas de test")
     a = ap.parse_args()
@@ -84,11 +84,11 @@ def main():
     jeu = lire_json(DONNEES / "jeu.json")
     if a.test_etendu and jeu is None:
         sys.exit("Crée d'abord le jeu de départ : lance l'étape 1 sans --test-etendu")
-    if jeu and (a.test_etendu or (len(jeu["train"]), len(jeu["test"]), jeu["graine"]) == (a.train, a.test, a.graine)):
+    if jeu and (a.test_etendu or (len(jeu["train"]), len(jeu["test"]), jeu.get("graine", 0)) == (a.train, a.test, a.graine)):
         # Même demande : on garde le jeu existant, car un nouveau tirage changerait avec le catalogue de Poly Haven
-        train, test, etendu, graine = jeu["train"], jeu["test"], jeu.get("test_etendu", []), jeu["graine"]
+        train, test, etendu, graine = jeu["train"], jeu["test"], jeu.get("test_etendu", []), jeu.get("graine", 0)
         if a.test_etendu and len(etendu) != a.test_etendu:
-            etendu = completer_test(assets, jeu, a.test_etendu, a.graine)
+            etendu = completer_test(assets, jeu, a.test_etendu, graine)
     else:
         (train, test), etendu, graine = choisir(assets, a.train, a.test, a.graine), [], a.graine
     print(f"{len(train)} panoramas d'entraînement, {len(test)} de test"

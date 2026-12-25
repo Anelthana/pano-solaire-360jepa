@@ -1,4 +1,4 @@
-# Installe d'abord PyTorch (voir README.md), puis : pip install -r requirements.txt
+# Installe d'abord PyTorch (voir README.md), puis : python -m pip install -r requirements.txt
 # Versions testées ensemble, avec Python 3.12 et torch 2.16.0.
 transformers==5.27.1
 huggingface_hub==2.8.0

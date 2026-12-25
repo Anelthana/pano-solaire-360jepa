@@ -1,6 +1,6 @@
 """Étape 2 : masque de ciel de référence pour chaque panorama, et jeu de test incliné.
 
-Référence : un modèle de segmentation classique (SegFormer-B5, ADE20K) appliqué à 20 vues
+Référence : un modèle de segmentation classique (SegFormer-B2, ADE20K) appliqué à 20 vues
 perspectives non déformées, reprojetées et moyennées sur le panorama. C'est un pipeline lourd
 (20 passes par image) qui sert de « vérité terrain » ; il n'est pas évalué contre lui-même.
 
@@ -129,8 +129,10 @@ def apercu(pano_bgr, masque, chemin):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--modele", default="nvidia/segformer-b5-finetuned-ade-640-640")
-    ap.add_argument("--taille", type=int, default=640, help="taille des vues perspectives")
+    ap.add_argument("--modele", default="nvidia/segformer-b2-finetuned-ade-512-512",
+                    help="modèle de référence ; les masques déjà présents sont gardés, donc vide donnees/masques_ciel "
+                         "avant d'en changer")
+    ap.add_argument("--taille", type=int, default=512, help="taille des vues perspectives")
     ap.add_argument("--fov", type=float, default=100)
     ap.add_argument("--graine", type=int, default=0)
     ap.add_argument("--appareil", default="auto", choices=("auto", "cuda", "directml", "cpu"))

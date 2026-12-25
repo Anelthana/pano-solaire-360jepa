@@ -158,8 +158,7 @@ def main():
     gpu_ok = installer()
     # Sans carte graphique utilisable, on garde le même protocole sur un jeu plus petit.
     args = {"1_donnees": [] if gpu_ok else ["--train", "60", "--test", "30"],
-            "2_verite_terrain": [] if gpu_ok else ["--modele", "nvidia/segformer-b2-finetuned-ade-512-512",
-                                                   "--taille", "512"],
+            "2_verite_terrain": [],
             "3_vision": [] if gpu_ok or directml_ok() else ["--hauteur", "384"]}
     if not gpu_ok:
         noter("mode", "cpu", message="carte graphique non disponible pour PyTorch : jeu réduit sur le processeur")
@@ -187,6 +186,9 @@ def main():
     noter("5_rapport", "ok" if code == 0 else "echec")
     etat["fin"] = time.strftime("%Y-%m-%d %H:%M:%S")
     ETAT.write_text(json.dumps(etat, indent=2, ensure_ascii=False), encoding="utf-8")
+    rates = [nom for nom, e in etat["etapes"].items() if e["statut"] == "echec"]
+    if rates:  # sinon, lancer_auto.bat annoncerait un tableau qui est peut-être resté celui d'avant
+        sys.exit(f"Étapes en échec : {', '.join(rates)}")
 
 
 if __name__ == "__main__":

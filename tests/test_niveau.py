@@ -138,7 +138,7 @@ def test_capteur_departage_par_l_image():
     assert choisir_niveau(pose, {"tangage": 88.0})[1] == "image"
 
 
-@pytest.mark.parametrize("lue, note", [(9, -9.0), (4, -4.0), (9, 0.0), (9, 7.62939453125e-6), (4, -7.62939453125e-6),
+@pytest.mark.parametrize("lue, note", [(9, -9.0), (4, -4.0), (9, 0.0), (4, 7.62939453125e-6), (4, -7.62939453125e-6),
                                        (9, 0.1), (9, 1.0), (15, 5.0)])
 def test_inclinaison_notee_fausse(lue, note):
     """Signe inversé, valeur par défaut : une photo penchée doit quand même être redressée."""

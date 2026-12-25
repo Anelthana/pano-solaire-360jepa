@@ -1,5 +1,8 @@
 """Programmes de préparation et d'évaluation : options, jeux de données, caches et bilans."""
 import importlib
+import os
+import shutil
+import subprocess
 import sys
 from types import SimpleNamespace
 
@@ -15,7 +18,9 @@ import etape3_vision as e3
 import etape4_claude as e4
 import etape5_rapport as e5
 import evaluer_niveau
-from commun import DONNEES, RESULTATS, SONDES, ecrire_image, ecrire_json, empreinte, lire_image, lire_json, points_soleil
+import superviser
+from commun import (DONNEES, RACINE, RESULTATS, SONDES, ecrire_image, ecrire_json, empreinte, lire_image, lire_json,
+                    points_soleil)
 from ombrage import soleil_annee
 
 
@@ -54,6 +59,33 @@ def test_fichiers_jamais_a_moitie_ecrits(monkeypatch, tmp_path):
         ecrire_json(dossier / "a.json", {})
     np.testing.assert_array_equal(lire_image(dossier / "a.png"), img)
     assert lire_json(dossier / "a.json") == {"clé": 1}
+
+
+def test_fichier_ouvert_dans_un_autre_programme(tmp_path):
+    """Windows refuse alors de le remplacer."""
+    ecrire_json(tmp_path / "a.json", {"avant": 1})
+    with open(tmp_path / "a.json", encoding="utf-8"):
+        ecrire_json(tmp_path / "a.json", {"après": 2})
+    assert lire_json(tmp_path / "a.json") == {"après": 2}
+    assert [f.name for f in tmp_path.iterdir()] == ["a.json"]
+
+
+@pytest.mark.parametrize("ratee", [None, "etape4_claude.py", "etape5_rapport.py"])
+def test_lancement_complet(monkeypatch, tmp_path, ratee):
+    """Une étape en échec est signalée : sinon, le tableau d'avant passerait pour celui de cette machine."""
+    monkeypatch.setenv("PATH", os.environ["PATH"])  # modifié par le programme, puis remis en place
+    monkeypatch.setattr(superviser, "ETAT", tmp_path / "etat.json")
+    monkeypatch.setattr(superviser, "etat", {"etapes": {}})
+    monkeypatch.setattr(superviser, "installer", lambda: False)
+    monkeypatch.setattr(superviser, "directml_ok", lambda: True)
+    monkeypatch.setattr(superviser, "claude_pret", lambda: ("claude", None))
+    monkeypatch.setattr(superviser, "lancer", lambda commande: int(ratee in commande))
+    if ratee is None:
+        superviser.main()
+    else:
+        with pytest.raises(SystemExit, match="Étapes en échec"):
+            superviser.main()
+    assert len(lire_json(tmp_path / "etat.json")["etapes"]) == 6  # le mode, puis les cinq étapes
 
 
 def test_telechargement_dans_un_dossier_accentue(monkeypatch, tmp_path):
@@ -103,7 +135,7 @@ def test_calibration_sans_avoir_vu_la_photo(monkeypatch, tmp_path):
     """Chaque photo d'entraînement est analysée par une sonde entraînée sur les autres seulement."""
     ids = [f"photo_{j}" for j in range(12)]
     for aid in ids:
-        cv2.imwrite(str(tmp_path / f"{aid}.jpg"), np.full((64, 128, 3), 128, np.uint8))
+        ecrire_image(tmp_path / f"{aid}.jpg", np.full((64, 128, 3), 128, np.uint8))
     apprises = []
 
     def images_entrainement(ids, graine):
@@ -122,7 +154,7 @@ def test_calibration_sans_avoir_vu_la_photo(monkeypatch, tmp_path):
     calibrer_marge.masques_hors_echantillon("360jepa_p", ids, tmp_path, {"hauteur": 64, "couches": 1}, "cpu")
     reponses = [round(255 / (1 + np.exp(-b))) for b in range(-2, 3)]
     for j, aid in enumerate(ids):
-        masque = cv2.imread(str(tmp_path / f"{aid}.png"), cv2.IMREAD_GRAYSCALE)
+        masque = lire_image(tmp_path / f"{aid}.png", cv2.IMREAD_GRAYSCALE)
         groupe = int(np.argmin([abs(float(np.median(masque)) - r) for r in reponses]))
         assert j not in apprises[groupe] and len(apprises[groupe]) >= 9
 
@@ -130,7 +162,7 @@ def test_calibration_sans_avoir_vu_la_photo(monkeypatch, tmp_path):
 def test_ecarts_entre_modele_et_reference(monkeypatch, tmp_path):
     for dossier, valeur in (("modele", 0), ("reference", 255)):  # tout est obstacle pour l'un, ciel pour l'autre
         (tmp_path / dossier).mkdir()
-        cv2.imwrite(str(tmp_path / dossier / "a.png"), np.full((64, 128), valeur, np.uint8))
+        ecrire_image(tmp_path / dossier / "a.png", np.full((64, 128), valeur, np.uint8))
     monkeypatch.setattr(calibrer_marge, "MASQUES", tmp_path / "reference")
     e = calibrer_marge.ecarts(["a"], tmp_path / "modele", soleil_annee(48.85))
     np.testing.assert_allclose(e, np.tile([100, 0, 0], (1, 8, 1)), atol=1e-6)
@@ -181,10 +213,14 @@ def test_jeu_de_test_complete_puis_conserve(monkeypatch, tmp_path):
         lancer("--test-etendu", "8")
     depart = lancer()
     assert "test_etendu" not in depart
+    ecrire_json(tmp_path / "jeu.json", {k: v for k, v in depart.items() if k != "graine"})  # créé par une ancienne version
+    assert lancer() == depart
     complet = lancer("--test-etendu", "8")
     assert (complet["train"], complet["test"]) == (depart["train"], depart["test"])
     assert len(set(complet["train"] + complet["test"] + complet["test_etendu"])) == 20 == len(complet["infos"])
     assert lancer() == complet  # relancer l'étape 1 ne perd pas les panoramas ajoutés
+    lancer("--test-etendu", "4")
+    assert lancer("--test-etendu", "8", "--graine", "1") == complet  # le tirage suit la graine du jeu de départ
     catalogue["nouveau"] = catalogue.pop(complet["test"][0])  # le catalogue change : le jeu, lui, ne bouge pas
     assert lancer() == complet == lancer("--test-etendu", "8")
     assert "test_etendu" not in lancer("--graine", "1")  # autre jeu de départ : les ajouts ne valent plus
@@ -198,8 +234,11 @@ def test_bilan_etendu_garde_les_autres_modeles(monkeypatch, tmp_path):
     monkeypatch.setattr(e3, "Moteur", lambda *a: None)
     monkeypatch.setattr(e3, "Mesure", lambda *a: None)
     monkeypatch.setattr(e3, "evaluer", lambda *a: [{**c, "points": []} for c in cas])
-    ecrire_json(tmp_path / "vision_360jepa_c.json", {"par_image": cas})
     ecrire_json(tmp_path / "test_etendu.json", {"360jepa_p": "déjà là"})
+    ecrire_json(tmp_path / "vision_360jepa_c.json", {"hauteur_entree": 384, "couches": 24, "par_image": cas})
+    with pytest.raises(SystemExit, match="autres réglages"):  # deux modèles différents ne s'additionnent pas
+        e3.evaluer_etendu(["360jepa_c"], "cpu", None, {"test_etendu": ["a"]}, {})
+    ecrire_json(tmp_path / "vision_360jepa_c.json", {"hauteur_entree": 512, "couches": 24, "par_image": cas})
     e3.evaluer_etendu(["360jepa_c"], "cpu", None, {"test_etendu": ["a"]}, {})
     bilan = lire_json(tmp_path / "test_etendu.json")
     assert bilan["360jepa_p"] == "déjà là"
@@ -257,7 +296,16 @@ def test_reponses_de_claude_reprises_pour_la_meme_question(monkeypatch, tmp_path
     assert nb_appels(90, "--modele", "sonnet") == 2
 
 
+def refaits(*chemins):
+    """Vrai si ces fichiers publiés ont été recalculés sur cette machine, par exemple avec un autre modèle de Claude."""
+    git = shutil.which("git")
+    return bool(git and subprocess.run([git, "status", "--porcelain", "--", *chemins], cwd=RACINE,
+                                       capture_output=True).stdout)
+
+
 def test_reponses_publiees_de_claude_encore_valables():
+    if refaits("resultats/claude", "donnees/tests.json"):
+        pytest.skip("réponses de Claude refaites sur cette machine")
     tests, ciel = lire_json(DONNEES / "tests.json"), np.ones((64, 128), np.float32)
     reponses = list((RESULTATS / "claude").glob("*.json"))
     assert len(reponses) == 60
@@ -267,18 +315,35 @@ def test_reponses_publiees_de_claude_encore_valables():
         assert reponse["ok"] and e4.question(points_soleil(tests[aid], version, ciel, 1.0), None).items() <= reponse.items()
 
 
-def test_claude_ecarte_si_le_jeu_de_test_a_change(monkeypatch, tmp_path, capsys):
-    """Le tableau publié se refait à l'identique. Avec d'autres points soleil, Claude n'est plus comparable."""
+def rapport(monkeypatch, dossier, **remplaces):
+    """Tableau de l'étape 5 à partir des résultats publiés, dont certains peuvent être remplacés."""
     for nom in ("claude", "vision_360jepa_p", "vision_360jepa_c"):
-        ecrire_json(tmp_path / f"{nom}.json", lire_json(RESULTATS / f"{nom}.json"))
-    monkeypatch.setattr(e5, "RESULTATS", tmp_path)
+        ecrire_json(dossier / f"{nom}.json", remplaces.get(nom) or lire_json(RESULTATS / f"{nom}.json"))
+    monkeypatch.setattr(e5, "RESULTATS", dossier)
     monkeypatch.setattr(sys, "argv", ["etape5"])
     e5.main()
-    assert (tmp_path / "resume.md").read_text(encoding="utf-8") == (RESULTATS / "resume.md").read_text(encoding="utf-8")
-    vision = lire_json(tmp_path / "vision_360jepa_c.json")  # un seul des deux modèles réévalué sur un nouveau jeu
-    vision["par_image"][0]["points"][0]["ref"] ^= True
-    ecrire_json(tmp_path / "vision_360jepa_c.json", vision)
-    capsys.readouterr()
-    e5.main()
+    return (dossier / "resume.md").read_text(encoding="utf-8")
+
+
+def test_tableau_publie_se_refait_a_l_identique(monkeypatch, tmp_path):
+    if refaits(*(f"resultats/{nom}" for nom in ("claude.json", "vision_360jepa_p.json", "vision_360jepa_c.json",
+                                                "resume.md"))):
+        pytest.skip("résultats refaits sur cette machine")
+    assert rapport(monkeypatch, tmp_path) == (RESULTATS / "resume.md").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("cas", ["un modèle réévalué sur un autre jeu", "aucune réponse de Claude"])
+def test_claude_ecarte_du_tableau(monkeypatch, tmp_path, capsys, cas):
+    """Les autres méthodes restent alors notées sur toutes les images."""
+    vision, claude = lire_json(RESULTATS / "vision_360jepa_c.json"), lire_json(RESULTATS / "claude.json")
+    if cas == "aucune réponse de Claude":
+        for x in claude["par_image"]:
+            x["ok"] = False
+    else:
+        vision["par_image"][0]["points"][0]["ref"] ^= True
+    rapport(monkeypatch, tmp_path, claude=claude, vision_360jepa_c=vision)
     assert "Relance l'étape 4" in capsys.readouterr().out
-    assert [m["cle"] for m in lire_json(tmp_path / "resume.json")["methodes"]] == ["360jepa_p", "360jepa_c"]
+    methodes = lire_json(tmp_path / "resume.json")["methodes"]
+    assert [m["cle"] for m in methodes] == ["360jepa_p", "360jepa_c"]
+    assert methodes[1]["droite"]["nb_points"] == sum(
+        x["horaire"]["nb_points"] for x in vision["par_image"] if x["version"] == "droite")

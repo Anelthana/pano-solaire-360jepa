@@ -42,7 +42,11 @@ def _ecrire(chemin, octets):
     chemin = Path(chemin)
     provisoire = chemin.with_name(chemin.name + ".tmp")
     provisoire.write_bytes(octets)
-    os.replace(provisoire, chemin)
+    try:
+        os.replace(provisoire, chemin)
+    except PermissionError:  # Windows : on ne remplace pas un fichier ouvert ailleurs, mais on peut souvent y écrire
+        chemin.write_bytes(octets)
+        provisoire.unlink()
 
 
 def ecrire_image(chemin, img, qualite=None):
@@ -276,7 +280,7 @@ CHECKPOINTS = {
 }
 DINOV3_HF = "facebook/dinov3-vitl16-pretrain-lvd1689m"
 # Blocs du ViT utilisés par défaut (réseau complet). 14 est un bon mode rapide sur photo droite,
-# mais il perd en précision sur photo inclinée : voir « Vitesse » dans README.md.
+# mais il perd en précision sur photo inclinée : voir « Mode rapide » dans README.md.
 COUCHES = 24
 MOYENNE = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 ECART = np.array([0.229, 0.224, 0.225], dtype=np.float32)

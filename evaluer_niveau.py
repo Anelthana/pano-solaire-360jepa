@@ -2,8 +2,8 @@
 
 Chaque panorama est analysé droit, à peine penché (1 à 5°), un peu penché (5 à 20°) et très penché (30 à 60°), sans
 l'aide d'un capteur. On compare la perte annuelle d'énergie directe obtenue avec celle de la référence, avec et sans
-redressement, et on vérifie que l'intervalle affiché par ombrage.py contient bien la référence. Résultat dans
-resultats/niveau_<modele>.json.
+redressement, et on vérifie que l'intervalle affiché par ombrage.py contient bien la référence. La direction de la photo
+est supposée exacte. Résultat dans resultats/niveau_<modele>.json.
 """
 import argparse
 
